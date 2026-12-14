@@ -6,9 +6,9 @@ tags, and the switch to cliamp radio.
 
 Still to do:
 
-- [ ] Merge the branch into `main`, then watch "Build vault content" and "Deploy to Neocities" (item 8 below)
-- [ ] Reauthorise Spotify: run `python scripts/spotify_reauth.py` on your computer (item 5 below). Repeat every 6 months.
-- [ ] Transcribe 3 voice notes: `2026-06-21` (held back, audio only) and two clips in `2026-09-18`
+- [x] Merged to `main`; "Build vault content", "Deploy to Neocities" and "Sync Spotify Playlists" all pass
+- [x] Spotify reauthorised (14 Dec 2026). Run `python scripts/spotify_reauth.py` again before ~12 Jun 2027.
+- [x] Voice notes: `2026-06-21` transcribed (check the words marked [?]); the two `2026-09-18` clips are near-silent with no speech to recover
 - [ ] On the live site: play the radio (cliamp streams), check now-playing with real scrobbles, check pages on a phone
 - [ ] Review my judgement calls: topic tags, the handwriting transcriptions (9 Jun especially), Dungeon Train dates (file modified dates), No longer Human dated 2026-04-12
 - [ ] Optional: a favicon (every page requests one and gets a 404)
