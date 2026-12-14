@@ -6,9 +6,16 @@
    ============================================================ */
 
 /* ============================================================
-   Floating lofi radio player (injected by js/lofi-player.js)
+   Floating radio (js/lofi-player.js): a pocket cliamp player.
+   Collapsed: .radio-mini. Expanded: .radio-deck, a narrow take on
+   cliamp.stream's terminal player.
    ============================================================ */
-.lofi-player {
+.radio {
+	--radio-low: var(--color-5);
+	--radio-mid: var(--color-6);
+	--radio-peak: var(--color-9);
+	--radio-live: var(--color-7);
+	--radio-row: 1.45rem;
 	position: fixed;
 	right: 1.2rem;
 	bottom: 1.2rem;
@@ -17,186 +24,540 @@
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 0.5rem;
-	font-family: var(--font-mono);
-}
-
-.lofi-bar {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.6rem;
-	padding: 0.5rem 0.7rem;
-	border-radius: 999px;
-	border: 1px solid var(--panel-border);
-	background: var(--color-1);
-	box-shadow: 0 12px 32px rgba(var(--color-1-rgb), 0.55);
-	backdrop-filter: blur(14px);
-}
-
-.lofi-toggle,
-.lofi-channel {
-	border: 1px solid rgba(var(--color-6-rgb), 0.55);
-	border-radius: 999px;
-	padding: 0.5rem 0.75rem;
-	font-family: var(--font-mono);
-	font-size: 0.78rem;
-	color: var(--color-7);
-	background: var(--color-2);
-	cursor: pointer;
-	transition: filter 0.2s ease;
-}
-
-.lofi-channel {
-	max-width: 13rem;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	border-color: var(--panel-border);
-	background: var(--color-1);
+	font: 500 0.75rem/1.45 var(--font-mono);
 	color: var(--ink);
-	font-size: 0.72rem;
 }
 
-.lofi-toggle:hover,
-.lofi-channel:hover {
-	filter: brightness(1.1);
+.radio button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
 }
 
-.lofi-toggle.is-playing {
-	background: var(--color-6);
-	color: var(--color-1);
-	box-shadow: 0 0 16px rgba(var(--color-6-rgb), 0.18);
+.radio button:focus-visible,
+.radio-meter:focus-within {
+	outline: 2px solid var(--color-6);
+	outline-offset: 2px;
 }
 
-.lofi-volume {
-	width: 88px;
-	accent-color: var(--accent-hot);
-}
-
-/* Channel panel: cliamp's radio view, as a terminal pane. */
-.lofi-panel {
-	width: min(22rem, calc(100vw - 1.5rem));
-	max-height: min(70vh, 32rem);
-	overflow: auto;
-	padding: 0.75rem 0.85rem;
+/* ---- collapsed bar ---- */
+.radio-mini {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	width: 15.5rem;
+	padding: 0.3rem 0.35rem;
 	border: 1px solid var(--panel-border);
 	border-radius: 8px;
 	background: var(--color-1);
-	box-shadow: 0 16px 40px rgba(var(--color-1-rgb), 0.6);
-	color: var(--ink);
-	font-size: 0.78rem;
+	box-shadow: 0 12px 32px rgba(var(--color-1-rgb), 0.55);
 }
 
-.lofi-panel[hidden] {
-	display: none;
-}
-
-.lofi-panel-head {
-	margin: 0 0 0.4rem;
-	color: var(--color-8);
-	letter-spacing: 0.04em;
-}
-
-.lofi-channels {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.lofi-channel-row {
+.radio-mini-play {
+	flex: 0 0 auto;
 	display: grid;
-	grid-template-columns: 1.1rem 1fr auto;
-	width: 100%;
-	padding: 0.22rem 0.3rem;
+	place-items: center;
+	width: 1.9rem;
+	height: 1.9rem;
+	border-radius: 5px;
+	background: var(--color-2) !important;
+	color: var(--color-6) !important;
+}
+
+.radio-mini-play::before {
+	content: "";
+	width: 0;
+	height: 0;
+	margin-left: 2px;
+	border-style: solid;
+	border-width: 0.38rem 0 0.38rem 0.6rem;
+	border-color: transparent transparent transparent currentColor;
+}
+
+.radio-mini-play[aria-pressed="true"] {
+	background: var(--color-6) !important;
+	color: var(--color-1) !important;
+}
+
+.radio-mini-play[aria-pressed="true"]::before {
+	margin: 0;
+	width: 0.6rem;
+	height: 0.7rem;
 	border: 0;
-	border-radius: 4px;
-	background: none;
-	color: var(--ink);
-	font: inherit;
+	border-inline: 0.2rem solid currentColor;
+}
+
+.radio-mini-open {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.1rem 0.3rem !important;
+	border-radius: 5px;
 	text-align: left;
-	cursor: pointer;
 }
 
-.lofi-channel-row:hover,
-.lofi-channel-row:focus-visible {
-	background: var(--color-2);
-	outline: none;
+.radio-mini-open:hover,
+.radio.is-open .radio-mini-open {
+	background: var(--color-2) !important;
 }
 
-.lofi-channel-row.is-active {
+.radio-mini-viz {
+	flex: 0 0 auto;
+	width: 2.6rem;
+	height: 1.5rem;
+}
+
+.radio-mini-text {
+	display: grid;
+	min-width: 0;
+}
+
+.radio-mini-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	color: var(--color-9);
-	background: rgba(var(--color-6-rgb), 0.16);
 }
 
-.lofi-caret {
+.radio-mini-state,
+.radio-state {
+	display: flex;
+	align-items: center;
+	gap: 0.5ch;
+	color: var(--color-8);
+	font-size: 0.68rem;
+}
+
+.radio-mini-state::before,
+.radio-state::before {
+	content: "";
+	width: 0.45rem;
+	height: 0.45rem;
+	background: currentColor;
+}
+
+.radio[data-state="playing"] .radio-mini-state,
+.radio[data-state="playing"] .radio-state {
+	color: var(--radio-live);
+}
+
+.radio[data-state="playing"] .radio-mini-state::before,
+.radio[data-state="playing"] .radio-state::before {
+	border-radius: 50%;
+}
+
+.radio[data-state="loading"] .radio-mini-state,
+.radio[data-state="loading"] .radio-state,
+.radio[data-state="blocked"] .radio-mini-state,
+.radio[data-state="blocked"] .radio-state {
 	color: var(--color-5);
 }
 
-.lofi-row-kind {
+/* ---- expanded deck ---- */
+.radio-deck {
+	width: min(19rem, calc(100vw - 1.5rem));
+	max-height: calc(100dvh - 5rem);
+	overflow: auto;
+	border: 1px solid var(--panel-border);
+	border-radius: 10px;
+	background: var(--color-1);
+	box-shadow: 0 18px 44px rgba(var(--color-1-rgb), 0.65);
+}
+
+.radio-deck[hidden] {
+	display: none;
+}
+
+.radio-titlebar {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 1.9rem;
+	padding: 0 0.4rem 0 0.75rem;
+	border-bottom: 1px solid var(--color-3);
+	background: var(--color-2);
+	border-radius: 10px 10px 0 0;
 	color: var(--color-8);
 	font-size: 0.7rem;
 }
 
-.lofi-now {
-	display: grid;
-	gap: 0.15rem;
-	margin-top: 0.7rem;
-	padding-top: 0.6rem;
-	border-top: 1px dashed var(--color-3);
+.radio-lights {
+	display: flex;
+	gap: 0.3rem;
 }
 
-.lofi-now-title {
+.radio-lights i {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: #ff898a;
+}
+
+.radio-lights i:nth-child(2) {
+	background: #ffd28a;
+}
+
+.radio-lights i:nth-child(3) {
+	background: #7cdaab;
+}
+
+.radio-titletext {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+
+.radio-close {
+	width: 1.5rem;
+	height: 1.5rem;
+	font-size: 1rem !important;
+	color: var(--color-8) !important;
+}
+
+.radio-close:hover {
+	color: var(--color-9) !important;
+}
+
+.radio-terminal {
+	padding: 0.55rem 0.75rem 0.45rem;
+}
+
+.radio-row {
+	display: flex;
+	align-items: center;
+	gap: 1ch;
+	min-height: 1.2rem;
+}
+
+.radio-head {
+	justify-content: space-between;
+	color: var(--color-8);
+}
+
+.radio-head strong {
+	color: var(--color-6);
+	font-weight: 800;
+}
+
+.radio-note {
+	color: var(--color-6);
+}
+
+.radio-song {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	color: var(--color-9);
+	font-weight: 600;
+}
+
+.radio-info {
+	justify-content: space-between;
+	padding-left: 2ch;
+	color: var(--color-8);
+	font-size: 0.7rem;
+}
+
+.radio-info-left {
+	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.lofi-now-meta,
-.lofi-foot,
-.lofi-time {
-	color: var(--color-8);
-	font-size: 0.7rem;
-}
-
-.lofi-transport {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-	margin-top: 0.5rem;
-}
-
-.lofi-transport[hidden] {
-	display: none;
-}
-
-.lofi-ctl {
-	padding: 0.2rem 0.45rem;
-	border: 1px solid var(--panel-border);
-	border-radius: 4px;
-	background: var(--color-2);
-	color: var(--ink);
-	font: inherit;
-	font-size: 0.72rem;
-	cursor: pointer;
-}
-
-.lofi-ctl.is-on {
-	border-color: var(--color-5);
-	color: var(--color-5);
-}
-
-.lofi-seek {
-	flex: 1;
-	min-width: 3rem;
-	accent-color: var(--color-5);
-}
-
-.lofi-time {
+.radio-time {
+	color: var(--color-6);
 	white-space: nowrap;
 }
 
-.lofi-foot {
-	margin: 0.6rem 0 0;
+.radio-viz {
+	display: block;
+	width: 100%;
+	height: 3.4rem;
+	margin-top: 0.35rem;
+}
+
+/* progress: a dotted rule live, a seekable line on playlists */
+.radio-progress {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 1rem;
+	color: var(--color-6);
+	font-size: 0.66rem;
+}
+
+.radio-progress::before {
+	content: "";
+	width: 0.4rem;
+	height: 0.4rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.radio-progress::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: var(--color-3);
+}
+
+.radio-progress span {
+	display: none;
+	padding-inline: 1ch;
+}
+
+.radio[data-state="playing"]:not(.is-playlist) .radio-progress span {
+	display: inline;
+}
+
+.radio[data-state="playing"]:not(.is-playlist) .radio-progress::after {
+	height: 2px;
+	background: currentColor;
+}
+
+.radio-seek {
+	display: none;
+}
+
+.radio.is-playlist .radio-progress::before,
+.radio.is-playlist .radio-progress::after {
+	display: none;
+}
+
+.radio.is-playlist .radio-seek {
+	--fill: 0%;
+	display: block;
+	width: 100%;
+	height: 1rem;
+	margin: 0;
+	appearance: none;
+	-webkit-appearance: none;
+	background: linear-gradient(currentColor, currentColor) 0 50% / var(--fill) 2px no-repeat,
+		linear-gradient(var(--color-3), var(--color-3)) 0 50% / 100% 1px no-repeat;
+	cursor: pointer;
+}
+
+.radio-seek::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: var(--color-6);
+}
+
+.radio-seek::-moz-range-thumb {
+	width: 0.5rem;
+	height: 0.5rem;
+	border: 0;
+	border-radius: 50%;
+	background: var(--color-6);
+}
+
+.radio-seek::-moz-range-track {
+	background: none;
+}
+
+.radio-settings {
+	color: var(--color-8);
+}
+
+.radio-dim {
+	color: var(--color-8);
+}
+
+.radio-meter {
+	position: relative;
+	display: flex;
+	align-items: center;
+	color: var(--color-6);
+	letter-spacing: -0.04em;
+	cursor: pointer;
+}
+
+.radio-volume {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.radio-db {
+	min-width: 5.5ch;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.radio-shuffle {
+	margin-left: auto;
+	color: var(--color-8) !important;
+}
+
+.radio-shuffle[aria-pressed="true"] {
+	color: var(--color-6) !important;
+}
+
+.radio-shuffle:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.radio:not(.is-playlist) .radio-shuffle {
+	visibility: hidden;
+}
+
+.radio-browse {
+	display: flex !important;
+	align-items: center;
+	gap: 1ch;
+	width: 100%;
+	min-height: 1.6rem;
+	color: var(--color-6) !important;
+	font-weight: 650 !important;
+}
+
+.radio-browse::before {
+	content: "";
+	width: 1.5ch;
+	height: 1px;
+	background: var(--color-3);
+}
+
+.radio-rule {
+	position: relative;
+	flex: 1;
+	height: 1px;
+	background: var(--color-3);
+}
+
+.radio-rule::before {
+	content: "";
+	position: absolute;
+	top: -1px;
+	left: var(--offset, 0%);
+	width: var(--slice, 10%);
+	height: 3px;
+	background: currentColor;
+}
+
+.radio-index {
+	color: var(--color-8);
+	font-weight: 500;
+}
+
+.radio-list {
+	height: calc(4 * var(--radio-row));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+.radio-browse[aria-expanded="true"] + .radio-list {
+	height: calc(8 * var(--radio-row));
+}
+
+.radio-list button {
+	display: flex;
+	align-items: center;
+	gap: 1ch;
+	width: 100%;
+	height: var(--radio-row);
+	padding: 0 0.5ch !important;
+	text-align: left;
+}
+
+.radio-list button:hover {
+	background: var(--color-2) !important;
+}
+
+.radio-list button[aria-current="true"] {
+	background: rgba(var(--color-6-rgb), 0.16) !important;
+	color: var(--color-6) !important;
+	font-weight: 700;
+}
+
+.radio-cursor {
+	width: 1.2ch;
+	font-size: 0.6rem;
+	visibility: hidden;
+}
+
+.radio-list [aria-current="true"] .radio-cursor {
+	visibility: visible;
+}
+
+.radio[data-state="playing"] .radio-list [aria-current="true"] .radio-cursor {
+	color: var(--radio-live);
+}
+
+.radio-num,
+.radio-kind {
+	color: var(--color-8);
+	font-weight: 500;
+}
+
+.radio-list [aria-current="true"] .radio-num {
+	color: inherit;
+}
+
+.radio-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.radio-kind {
+	font-size: 0.66rem;
+}
+
+.radio-hints {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5ch;
+	padding-top: 0.4rem;
+	font-size: 0.7rem;
+}
+
+.radio-hints button {
+	display: flex;
+	align-items: center;
+	gap: 0.6ch;
+	height: 1.6rem;
+	white-space: nowrap;
+}
+
+.radio-hints kbd {
+	padding: 1px 0.6ch;
+	border-radius: 2px;
+	background: var(--color-2);
+	color: var(--color-6);
+	font: inherit;
+}
+
+.radio-hints button:hover kbd,
+.radio-hint-play kbd {
+	background: var(--color-6);
+	color: var(--color-1);
+}
+
+.radio:not(.is-playlist) .radio-hints button:nth-child(2),
+.radio:not(.is-playlist) .radio-hints button:nth-child(3) {
+	opacity: 0.4;
+	pointer-events: none;
 }
 
 /* ============================================================
@@ -744,35 +1105,15 @@ mark.hit {
    Components responsive
    ============================================================ */
 @media (max-width: 520px) {
-	.lofi-player {
+	.radio {
 		right: 0.75rem;
-		left: 0.75rem;
-	}
-
-	.lofi-bar {
-		width: 100%;
-		justify-content: space-between;
-	}
-
-	.lofi-volume {
-		width: 74px;
-	}
-
-	.lofi-channel {
-		max-width: 9rem;
+		bottom: 0.75rem;
 	}
 
 	.scroll-to-top {
 		bottom: 5.35rem;
 	}
 
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.lofi-toggle,
-	.lofi-channel {
-		transition: none;
-	}
 }
 
 /* ============================================================
@@ -806,36 +1147,5 @@ a:not([class]):hover {
         color: var(--color-8);
 }
 
-/* Range inputs (lofi volume etc.) — replace the white OS track */
-input[type="range"].lofi-volume {
-        color: var(--color-9);
-        accent-color: var(--color-5);
-        -webkit-appearance: none;
-        appearance: none;
-        height: 4px;
-        border-radius: 2px;
-        background: var(--color-3);
-}
-input[type="range"].lofi-volume::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: var(--color-5);
-        cursor: pointer;
-}
-input[type="range"].lofi-volume::-moz-range-thumb {
-        width: 14px;
-        height: 14px;
-        border: none;
-        border-radius: 50%;
-        background: var(--color-5);
-        cursor: pointer;
-}
-input[type="range"].lofi-volume::-moz-range-track {
-        height: 4px;
-        border-radius: 2px;
-        background: var(--color-3);
-}
+
 

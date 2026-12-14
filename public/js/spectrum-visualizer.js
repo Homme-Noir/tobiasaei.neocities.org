@@ -9,8 +9,8 @@
 
    Usage:
      TAE_SPECTRUM.attach(canvasEl)      -> starts once audio exists
-   The analyzer taps into the shared lofi-player <audio> element
-   via the "taei:lofi-audio" event dispatched by js/lofi-player.js.
+   The analyser comes from TAE_LOFI_PLAYER.tap() in js/lofi-player.js,
+   which owns the radio's Web Audio graph.
 
    Behavior notes:
    - Web Audio requires a user gesture before output can be heard;
@@ -89,62 +89,35 @@
     if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
     else window.addEventListener("resize", resize);
 
-    /* ---- audio graph (lazy, on first play gesture) ---- */
-    var audioCtx = null,
-      analyser = null,
-      freqData = null,
-      boundAudio = null;
+    /* ---- audio: an analyser tapped from the radio player's graph ----
+       The player routes its <audio> element itself (an element can only be
+       routed once), so this asks it for an analyser instead. */
+    var analyser = null,
+      freqData = null;
 
-    function ensureGraph(audioEl) {
-      if (analyser || boundAudio === audioEl) return;
-      boundAudio = audioEl;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      try {
-        audioCtx = audioCtx || new AC();
-        var src = audioCtx.createMediaElementSource(audioEl);
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        analyser.smoothingTimeConstant = SMOOTHING;
-        src.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        freqData = new Uint8Array(analyser.frequencyBinCount);
-      } catch (err) {
-        /* CORS or unsupported: fall back to idle wave */
-        analyser = null;
-      }
-    }
-
-    /* Poll briefly for the shared lofi player's subscription API. */
     var subscribeTries = 0;
     function trySubscribe() {
-      if (window.TAE_LOFI_PLAYER && window.TAE_LOFI_PLAYER.onAudioElement) {
-        window.TAE_LOFI_PLAYER.onAudioElement(function (audioEl) {
-          boundAudio = null;
-          ensureGraph(audioEl);
-        });
+      var player = window.TAE_LOFI_PLAYER;
+      if (player && player.tap) {
+        analyser = player.tap(256, SMOOTHING);
+        if (analyser) freqData = new Uint8Array(analyser.frequencyBinCount);
         return;
       }
       if (++subscribeTries < 60) setTimeout(trySubscribe, 100);
     }
     trySubscribe();
-    document.addEventListener(
-      "click",
-      function resume() {
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(function () {});
-        }
-      },
-      true,
-    );
 
     /* ---- bar heights ---- */
     var levels = new Float32Array(BAR_COUNT);
 
     function sampleLevels(t) {
       var i, target;
+      var live = false;
       if (analyser && freqData) {
         analyser.getByteFrequencyData(freqData);
+        for (i = 0; i < freqData.length && !live; i++) live = freqData[i] > 0;
+      }
+      if (live) {
         var bins = freqData.length;
         for (i = 0; i < BAR_COUNT; i++) {
           // log-ish mapping: low frequencies get more resolution

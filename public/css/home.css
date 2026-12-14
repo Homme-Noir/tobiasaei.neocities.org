@@ -729,34 +729,10 @@
 
 /* ---- Floating player placement on the deck ---- */
 .page-home .lofi-player {
-        position: fixed;
         right: 1.15rem;
         bottom: 0.85rem;
         z-index: 50;
 }
-
-.page-home .lofi-toggle {
-        border: 1px solid var(--color-6);
-        background: var(--color-2);
-        color: var(--color-9);
-        border-radius: 999px;
-}
-
-.page-home .lofi-toggle.is-playing {
-        background: var(--color-6);
-        color: var(--color-1);
-}
-
-.page-home .lofi-channel {
-        background: var(--color-1);
-        border: 1px solid var(--color-3);
-        color: var(--color-9);
-        border-radius: 4px;
-}
-
-
-
-
 
 /* ---- Responsive ---- */
 @media (prefers-reduced-motion: reduce) {
