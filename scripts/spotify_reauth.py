@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import re
 import datetime as dt
 import getpass
 import json
@@ -59,13 +60,24 @@ def read_env_file() -> dict[str, str]:
 
 
 def ask(name: str, prompt: str, hidden: bool, env: dict[str, str]) -> str:
-    value = os.environ.get(name) or env.get(name, "")
+    value = (os.environ.get(name) or env.get(name, "")).strip()
     if value and not value.startswith("your_"):
         return value
     value = (getpass.getpass if hidden else input)(prompt).strip()
     if not value:
         sys.exit(f"{name} is required.")
     return value
+
+
+def check_credential(name: str, value: str) -> None:
+    """Spotify client IDs and secrets are 32 hex characters; catch bad pastes early."""
+    if not re.fullmatch(r"[0-9a-f]{32}", value):
+        hint = f"it is {len(value)} characters" + ("" if re.fullmatch(r"[0-9a-fA-F]*", value) else " and has non-hex characters")
+        sys.exit(
+            f"{name} doesn't look right: Spotify uses 32 lower-case hex characters, but {hint}.\n"
+            "Copy it again from the dashboard (View client secret, then the copy icon) and retry,\n"
+            "or pass it from the clipboard, e.g. SPOTIFY_CLIENT_SECRET=\"$(wl-paste)\" python scripts/spotify_reauth.py"
+        )
 
 
 def wait_for_code(state: str, auth_url: str) -> str:
@@ -128,6 +140,12 @@ def post_token(client_id: str, client_secret: str, form: dict[str, str]) -> dict
             detail = json.loads(exc.read().decode()).get("error", "")
         except ValueError:
             detail = ""
+        if detail == "invalid_client":
+            sys.exit(
+                "Spotify rejected the Client Secret (invalid_client). It is the right shape, so it is\n"
+                "probably out of date: if the secret was regenerated in the dashboard, copy the current\n"
+                "one (and update the SPOTIFY_CLIENT_SECRET GitHub secret to match)."
+            )
         sys.exit(f"Spotify refused the token exchange (HTTP {exc.code} {detail}). Check the Client ID and Secret.")
 
 
@@ -170,6 +188,8 @@ def main() -> None:
     env = read_env_file()
     client_id = ask("SPOTIFY_CLIENT_ID", "Spotify Client ID: ", hidden=False, env=env)
     client_secret = ask("SPOTIFY_CLIENT_SECRET", "Spotify Client Secret (hidden): ", hidden=True, env=env)
+    check_credential("SPOTIFY_CLIENT_ID", client_id)
+    check_credential("SPOTIFY_CLIENT_SECRET", client_secret)
 
     state = secrets.token_urlsafe(16)
     auth_url = "https://accounts.spotify.com/authorize?" + urllib.parse.urlencode({
