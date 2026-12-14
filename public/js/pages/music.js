@@ -1,5 +1,5 @@
 /**
- * Music page.
+ * Music page ("Signal Booth").
  *   - Now playing and the weekly chart come from Last.fm (js/lastfm.js).
  *   - Curated tapes come from data/spotify-playlists.json, synced by GitHub Actions.
  *   - The spectrum analyser is js/spectrum-visualizer.js.
