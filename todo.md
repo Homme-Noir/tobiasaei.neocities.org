@@ -7,7 +7,7 @@ tags, and the switch to cliamp radio.
 Still to do:
 
 - [ ] Merge the branch into `main`, then watch "Build vault content" and "Deploy to Neocities" (item 8 below)
-- [ ] Reauthorise Spotify and replace the `SPOTIFY_REFRESH_TOKEN` secret (item 5 below; only you can do this)
+- [ ] Reauthorise Spotify: run `python scripts/spotify_reauth.py` on your computer (item 5 below). Repeat every 6 months.
 - [ ] Transcribe 3 voice notes: `2026-06-21` (held back, audio only) and two clips in `2026-09-18`
 - [ ] On the live site: play the radio (cliamp streams), check now-playing with real scrobbles, check pages on a phone
 - [ ] Review my judgement calls: topic tags, the handwriting transcriptions (9 Jun especially), Dungeon Train dates (file modified dates), No longer Human dated 2026-04-12

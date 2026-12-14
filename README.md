@@ -102,6 +102,16 @@ Run **Sync Spotify Playlists** manually once from GitHub Actions, then it will r
 
 The same **`NEOCITIES_API_TOKEN`** secret used for normal deploys must be set so the sync workflow can upload the updated JSON to Neocities when playlists change.
 
+### Renewing the refresh token (every 6 months)
+
+Spotify refresh tokens expire 6 months after you authorise the app (the Developer Dashboard shows this as "Refresh token lifetime: 180 days"); refreshing doesn't extend it. When the sync starts failing with `invalid_grant`, run this on your own computer from the repo folder:
+
+```bash
+python scripts/spotify_reauth.py
+```
+
+It asks for the Client ID and (hidden) Client Secret, opens Spotify's consent page, catches the redirect on `http://127.0.0.1:8080/callback`, checks the new token can read your playlists, and saves it as the `SPOTIFY_REFRESH_TOKEN` secret with the GitHub CLI (`gh`) without printing it. Without `gh` it writes the token to `.env` (git-ignored) for you to paste into **Settings → Secrets and variables → Actions**. Then run **Sync Spotify Playlists** from the Actions tab. The manual steps below do the same thing by hand.
+
 ### If the sync fails
 
 The sync never empties or overwrites `spotify-playlists.json` on failure, so the site keeps showing the last good list, and the workflow summary explains what went wrong. If it reports **`invalid_grant`**, the refresh token has been revoked or expired: repeat steps 2 and 3 above to generate a new refresh token and replace the `SPOTIFY_REFRESH_TOKEN` secret, then re-run the workflow. Unchanged playlists keep their `syncedAt` value, so a sync with no real changes makes no commit and no deploy.
