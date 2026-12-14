@@ -13,9 +13,11 @@ What it does:
   2. Opens Spotify's consent page in your browser and waits on
      http://127.0.0.1:8080/callback (must match the app's Redirect URI).
   3. Exchanges the code for tokens and checks it can read your playlists.
-  4. Saves the refresh token as the SPOTIFY_REFRESH_TOKEN repository secret
-     using the GitHub CLI (`gh`), so the token is never printed. Without `gh`
-     it writes it to .env (git-ignored) and tells you where to paste it.
+  4. Saves the refresh token, and the Client ID and Secret that just worked, as
+     the SPOTIFY_REFRESH_TOKEN / SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET
+     repository secrets using the GitHub CLI (`gh`), so nothing is printed and
+     GitHub can't be left with a stale secret. Without `gh` it writes the token
+     to .env (git-ignored) and tells you where to paste it.
 
 Standard library only. Nothing is sent anywhere except Spotify and, via gh, GitHub.
 """
@@ -158,17 +160,19 @@ def count_playlists(access_token: str) -> int:
         return int(json.load(resp).get("total", 0))
 
 
-def save_to_github(token: str, repo: str) -> bool:
+def save_to_github(values: dict[str, str], repo: str) -> bool:
+    """Set each secret with gh (value passed on stdin, never on the command line)."""
     if not shutil.which("gh"):
         return False
-    done = subprocess.run(
-        ["gh", "secret", "set", "SPOTIFY_REFRESH_TOKEN", "--repo", repo],
-        input=token, text=True, capture_output=True,
-    )
-    if done.returncode != 0:
-        print("gh couldn't set the secret:", (done.stderr or done.stdout).strip())
-        print("(Run `gh auth login` first if you aren't signed in.)")
-        return False
+    for name, value in values.items():
+        done = subprocess.run(
+            ["gh", "secret", "set", name, "--repo", repo],
+            input=value, text=True, capture_output=True,
+        )
+        if done.returncode != 0:
+            print(f"gh couldn't set {name}:", (done.stderr or done.stdout).strip())
+            print("(Run `gh auth login` first if you aren't signed in.)")
+            return False
     return True
 
 
@@ -211,8 +215,13 @@ def main() -> None:
     except (urllib.error.URLError, ValueError) as exc:
         sys.exit(f"Got a token, but reading playlists failed ({exc}); not saving it.")
 
-    if not args.no_github and save_to_github(refresh, args.repo):
-        print(f"Saved as the SPOTIFY_REFRESH_TOKEN secret on {args.repo}.")
+    secrets_to_set = {
+        "SPOTIFY_REFRESH_TOKEN": refresh,
+        "SPOTIFY_CLIENT_ID": client_id,
+        "SPOTIFY_CLIENT_SECRET": client_secret,
+    }
+    if not args.no_github and save_to_github(secrets_to_set, args.repo):
+        print(f"Saved SPOTIFY_REFRESH_TOKEN, SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET on {args.repo}.")
     else:
         save_to_env(refresh)
         print(f"Saved to {ENV_FILE} (git-ignored, readable only by you).")
