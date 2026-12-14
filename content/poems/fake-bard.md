@@ -1,6 +1,7 @@
 ---
 title: "Fake bard"
 datetime: Forgotten
+tags: [writing, self]
 ---
 
 I am not a poet.

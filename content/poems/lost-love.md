@@ -1,6 +1,7 @@
 ---
 title: "Lost love"
 datetime: Forgotten
+tags: [heartbreak]
 ---
 
 Words of love conveyed through a song,

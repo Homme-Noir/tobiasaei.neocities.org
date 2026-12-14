@@ -20,6 +20,9 @@ Rules:
 - `isIndex` is journal-only, `true` or `false`, default `false`.
 - `series` is poems-only and optional: poems sharing a series name are grouped
   together on the writings page. It is written to the JSON only when set.
+- `tags` is an optional list of topics, written `tags: [love, family]`
+  (or `tags: love, family`). Lower case letters, digits, spaces and dashes.
+  Written to the JSON as a list only when set.
 - `part` is an optional whole number giving a poem's place in its series
   (1, 2, 3, ...). It needs `series`, and must be unique within that series.
 - The body must not be empty.
@@ -48,6 +51,7 @@ DATA_DIR = ROOT / "public" / "data"
 FORGOTTEN = "Forgotten"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FRONT_MATTER_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
+TAG_RE = re.compile(r"^[a-z0-9][a-z0-9 -]{0,29}$")
 KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)[ \t]*:[ \t]*(.*?)[ \t]*$")
 # Obsidian wiki links: [[Target]] -> Target, [[Target|Label]] -> Label, [[Target#Heading]] -> Target.
 WIKI_LINK_RE = re.compile(r"(?<!!)\[\[([^\[\]|#]+)(?:#[^\[\]|]*)?(?:\|([^\[\]]+))?\]\]")
@@ -55,12 +59,12 @@ WIKI_LINK_RE = re.compile(r"(?<!!)\[\[([^\[\]|#]+)(?:#[^\[\]|]*)?(?:\|([^\[\]]+)
 COLLECTIONS = {
     "poems": {
         "output": "vault-poems.json",
-        "keys": {"title", "datetime", "series", "part"},
+        "keys": {"title", "datetime", "series", "part", "tags"},
         "journal": False,
     },
     "journal": {
         "output": "vault-journal.json",
-        "keys": {"title", "datetime", "isIndex"},
+        "keys": {"title", "datetime", "isIndex", "tags"},
         "journal": True,
     },
 }
@@ -122,6 +126,22 @@ def parse_bool(raw: str | None) -> bool:
     raise EntryError(f"isIndex must be true or false, got {raw!r}")
 
 
+def parse_tags(raw: str | None) -> list[str]:
+    value = (raw or "").strip()
+    if value.startswith("[") and value.endswith("]"):
+        value = value[1:-1]
+    tags: list[str] = []
+    for part in value.split(","):
+        tag = unquote(part.strip()).strip().lower()
+        if not tag:
+            continue
+        if not TAG_RE.match(tag):
+            raise EntryError(f"tag {tag!r} must be lower case letters, digits, spaces or dashes (max 30)")
+        if tag not in tags:
+            tags.append(tag)
+    return tags
+
+
 def load_entry(path: Path, spec: dict) -> dict:
     try:
         text = path.read_text(encoding="utf-8-sig")
@@ -152,6 +172,9 @@ def load_entry(path: Path, spec: dict) -> dict:
     }
     if spec["journal"]:
         entry["isIndex"] = parse_bool(fields.get("isIndex"))
+    tags = parse_tags(fields.get("tags"))
+    if tags:
+        entry["tags"] = tags
     series = (fields.get("series") or "").strip()
     if series:
         entry["series"] = series

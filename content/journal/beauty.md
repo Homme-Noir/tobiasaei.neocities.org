@@ -2,6 +2,7 @@
 title: "beauty"
 datetime: Forgotten
 isIndex: false
+tags: [self]
 ---
 
 - Beauty is in the eye of the beholder

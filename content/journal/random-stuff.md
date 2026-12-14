@@ -2,6 +2,7 @@
 title: "random stuff"
 datetime: Forgotten
 isIndex: false
+tags: [self]
 ---
 
 - Stare into the abyss and it stares right back at you

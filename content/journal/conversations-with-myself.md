@@ -2,6 +2,7 @@
 title: "Conversations with myself"
 datetime: Forgotten
 isIndex: false
+tags: [self, mind]
 ---
 
 > I was walking on the road having a conversation with myself and I had an idea to put them in writing instead. It was a conversation about myself.

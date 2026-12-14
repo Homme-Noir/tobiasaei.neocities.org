@@ -1,37 +1,98 @@
 /* ============================================================
    journal.css — "Inner Monologue" (.page-journal)
 
-   A transmission log: entries grouped by year on a timeline.
-   A date stamp sits on the rail; the card beside it renders the
-   entry's Markdown. Long entries fold until opened.
+   Filter bar on top; below it a timeline grouped by year and
+   month, with an "on this page" navigator on wide screens. Each
+   entry has a date stamp on the rail and a card that renders the
+   entry's Markdown; long entries fold until opened.
    ============================================================ */
 
 .journal-layout {
+	width: min(1140px, 100%);
 	padding: clamp(1.5rem, 4vw, 2.5rem) 0 6rem;
 }
 
-.journal-stream {
-	max-width: 900px;
-	margin: 0 auto;
+.journal-shell {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 11rem;
+	gap: 1.5rem;
+	align-items: start;
 }
 
-.journal-count {
-	margin: -0.3rem 0 1.4rem;
-	font-family: var(--font-mono);
-	font-size: 0.68rem;
-	letter-spacing: 0.06em;
-	color: var(--accent-warm);
+.journal-timeline {
+	min-width: 0;
+	outline: none;
 }
 
 .journal-empty {
+	padding: 1.2rem;
+	border: 1px dashed var(--panel-border);
+	border-radius: 0.9rem;
 	color: var(--accent-warm);
 	font-size: 0.85rem;
 }
 
-/* ---- Year groups ---- */
+.journal-empty p {
+	margin: 0 0 0.7rem;
+}
+
+/* ============================================================
+   On-this-page navigator
+   ============================================================ */
+.journal-rail {
+	position: sticky;
+	top: 1rem;
+	max-height: calc(100vh - 2rem);
+	overflow-y: auto;
+	padding: 0.4rem 0 0.4rem 1rem;
+	border-left: 1px solid var(--panel-border);
+	scrollbar-width: thin;
+}
+
+.journal-rail ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.journal-rail a {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.18rem 0;
+	color: var(--accent-warm);
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	text-decoration: none;
+}
+
+.journal-rail a:hover {
+	color: var(--ink);
+}
+
+.journal-rail a span {
+	color: rgba(var(--color-8-rgb), 0.6);
+	font-size: 0.62rem;
+}
+
+.journal-rail a.rail-year {
+	margin-top: 0.5rem;
+	font-family: var(--font-display);
+	font-size: 0.92rem;
+	color: var(--color-8);
+}
+
+.journal-rail ol.rail-months {
+	padding-left: 0.6rem;
+	border-left: 1px dotted rgba(var(--color-5-rgb), 0.5);
+}
+
+/* ============================================================
+   Year and month groups
+   ============================================================ */
 .journal-year {
-	position: relative;
-	margin-bottom: 1.6rem;
+	margin-bottom: 1.8rem;
+	scroll-margin-top: 0.5rem;
 }
 
 .year-marker {
@@ -41,11 +102,11 @@
 	display: flex;
 	align-items: baseline;
 	gap: 0.7rem;
-	margin: 0 0 1rem;
+	margin: 0 0 0.6rem;
 	padding: 0.55rem 0;
-	background: linear-gradient(var(--color-1) 70%, transparent);
+	background: linear-gradient(var(--color-1) 72%, transparent);
 	font-family: var(--font-display);
-	font-size: 1.35rem;
+	font-size: 1.45rem;
 	font-weight: 600;
 	color: var(--color-8);
 }
@@ -57,32 +118,53 @@
 	color: rgba(var(--color-8-rgb), 0.7);
 }
 
-.year-marker span::after {
-	content: " logged";
+.journal-month {
+	scroll-margin-top: 3.2rem;
 }
 
-/* ---- Entry row: stamp on the rail, card beside it ---- */
+.month-marker {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	margin: 0.4rem 0 0.8rem 5.7rem;
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	font-weight: 400;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--accent-hot);
+}
+
+.month-marker::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: linear-gradient(90deg, rgba(var(--color-6-rgb), 0.5), transparent);
+}
+
+/* ============================================================
+   Entry row: stamp on the rail, card beside it
+   ============================================================ */
 .journal-entry {
 	position: relative;
 	display: grid;
 	grid-template-columns: 4.6rem minmax(0, 1fr);
 	gap: 1.1rem;
-	margin-bottom: 1.1rem;
+	margin-bottom: 1rem;
 	scroll-margin-top: 3.5rem;
 }
 
-/* timeline rail */
 .journal-entry::before {
 	content: "";
 	position: absolute;
 	left: 2.3rem;
-	top: 4.8rem;
-	bottom: -1.1rem;
+	top: 4.6rem;
+	bottom: -1rem;
 	width: 1px;
 	background: linear-gradient(var(--panel-border), rgba(var(--color-3-rgb), 0.2));
 }
 
-.journal-year .journal-entry:last-child::before {
+.journal-month .journal-entry:last-child::before {
 	display: none;
 }
 
@@ -124,29 +206,41 @@
 }
 
 .entry-stamp.is-undated {
-	border-color: var(--panel-border);
+	border-color: rgba(var(--color-5-rgb), 0.55);
 	box-shadow: none;
 }
 
 .entry-stamp.is-undated .stamp-day {
-	color: rgba(var(--color-9-rgb), 0.6);
+	color: var(--color-5);
 }
 
 .entry-stamp.is-undated .stamp-month {
 	font-size: 0.55rem;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.08em;
+	color: rgba(var(--color-9-rgb), 0.7);
 }
 
-/* ---- Card ---- */
+/* ---- card ---- */
 .entry-card {
 	min-width: 0;
 	padding: 1.05rem clamp(1rem, 3vw, 1.6rem) 1.1rem;
 	border: 1px solid var(--panel-border);
-	border-left: 2px solid rgba(var(--color-6-rgb), 0.55);
+	border-left: 3px solid rgba(var(--color-6-rgb), 0.6);
 	border-radius: 0 0.9rem 0.9rem 0;
 	background: var(--color-2);
 	box-shadow: 0 12px 32px rgba(var(--color-1-rgb), 0.22);
 	transition: border-color 0.2s ease;
+}
+
+.journal-entry.is-reflection .entry-card {
+	border-left-color: rgba(var(--color-5-rgb), 0.8);
+}
+
+.journal-entry.is-index .entry-card {
+	border-left-color: var(--color-8);
+	background:
+		repeating-linear-gradient(0deg, transparent 0 27px, rgba(var(--color-3-rgb), 0.35) 27px 28px),
+		var(--color-2);
 }
 
 .journal-entry:hover .entry-card,
@@ -154,12 +248,14 @@
 	border-left-color: var(--color-8);
 }
 
-.journal-entry.is-index .entry-card {
-	border-left-color: rgba(var(--color-5-rgb), 0.7);
+.journal-entry:target .entry-card {
+	box-shadow:
+		0 0 0 1px rgba(var(--color-8-rgb), 0.5),
+		0 12px 32px rgba(var(--color-1-rgb), 0.22);
 }
 
 .entry-head {
-	margin-bottom: 0.75rem;
+	margin-bottom: 0.8rem;
 }
 
 .entry-title {
@@ -167,11 +263,16 @@
 	align-items: baseline;
 	gap: 0.5rem;
 	margin: 0;
-	font-family: var(--font-ui);
-	font-size: 1.05rem;
+	font-family: var(--font-display);
+	font-size: 1.2rem;
 	font-weight: 600;
 	line-height: 1.3;
 	color: var(--color-8);
+}
+
+.journal-entry.is-daily .entry-title {
+	font-family: var(--font-ui);
+	font-size: 0.98rem;
 }
 
 .entry-permalink {
@@ -190,16 +291,47 @@
 }
 
 .entry-meta {
-	margin: 0.25rem 0 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0;
+	margin: 0.35rem 0 0;
 	font-family: var(--font-mono);
 	font-size: 0.64rem;
-	letter-spacing: 0.05em;
 	color: rgba(var(--color-8-rgb), 0.8);
 }
 
-/* ---- Rendered Markdown ---- */
+.entry-meta > * + *::before {
+	content: "·";
+	margin: 0 0.5rem;
+	color: rgba(var(--color-8-rgb), 0.45);
+}
+
+.entry-type {
+	padding: 0.08rem 0.45rem;
+	border-radius: 999px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	font-size: 0.58rem;
+	background: rgba(var(--color-6-rgb), 0.18);
+	color: var(--color-9);
+}
+
+.entry-type.is-reflection {
+	background: rgba(var(--color-5-rgb), 0.28);
+}
+
+.entry-type.is-index {
+	background: rgba(var(--color-8-rgb), 0.25);
+}
+
+.entry-meta > .entry-type + *::before {
+	margin-left: 0.55rem;
+}
+
+/* ---- rendered Markdown ---- */
 .md {
-	max-width: 68ch;
+	max-width: 70ch;
 	font-family: var(--font-mono);
 	font-size: 0.92rem;
 	line-height: 1.8;
@@ -250,6 +382,17 @@
 
 .md a {
 	color: var(--color-8);
+	text-underline-offset: 0.2em;
+}
+
+.md a.internal-link {
+	text-decoration-style: dotted;
+}
+
+.md a.internal-link::after {
+	content: " ↴";
+	font-size: 0.8em;
+	color: var(--color-6);
 }
 
 .md code {
@@ -258,7 +401,7 @@
 	background: var(--color-1);
 }
 
-/* ---- Folding long entries ---- */
+/* ---- folding ---- */
 .entry-body.is-folded {
 	max-height: 15.5rem;
 	overflow: hidden;
@@ -268,23 +411,36 @@
 
 .entry-toggle {
 	margin-top: 0.35rem;
-	padding: 0.35rem 0.7rem;
+	padding: 0.35rem 0.75rem;
 	border: 1px solid var(--panel-border);
 	border-radius: 999px;
 	background: var(--color-1);
 	color: var(--accent-warm);
 	font-family: var(--font-mono);
 	font-size: 0.68rem;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.04em;
 	cursor: pointer;
 }
 
-.entry-toggle:hover {
+.entry-toggle:hover,
+.entry-toggle:focus-visible {
 	border-color: var(--color-6);
 	color: var(--ink);
 }
 
-/* ---- Small screens: stamp sits above the card as a strip ---- */
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1060px) {
+	.journal-shell {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.journal-rail {
+		display: none;
+	}
+}
+
 @media (max-width: 620px) {
 	.journal-entry {
 		grid-template-columns: 1fr;
@@ -293,6 +449,10 @@
 
 	.journal-entry::before {
 		display: none;
+	}
+
+	.month-marker {
+		margin-left: 0;
 	}
 
 	.entry-stamp {
@@ -309,7 +469,7 @@
 	}
 
 	.entry-card {
-		border-radius: 0.6rem;
+		border-radius: 0 0.6rem 0.6rem 0;
 	}
 
 	.entry-permalink {

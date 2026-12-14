@@ -1,6 +1,7 @@
 ---
 title: "Shame"
 datetime: 2026-06-03
+tags: [body, mind]
 ---
 
 Man I don't even know what to say,

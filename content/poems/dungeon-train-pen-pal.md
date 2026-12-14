@@ -3,6 +3,7 @@ title: "Pen Pal"
 datetime: 2026-10-29
 series: Dungeon Train
 part: 5
+tags: [game worlds, friendship]
 ---
 
 1

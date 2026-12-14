@@ -1,6 +1,7 @@
 ---
 title: "Musical reverie"
 datetime: Forgotten
+tags: [music]
 ---
 
 I love music

@@ -1,6 +1,7 @@
 ---
 title: "Mystery of Time"
 datetime: Forgotten
+tags: [self]
 ---
 
 What is time?

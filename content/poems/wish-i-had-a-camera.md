@@ -1,6 +1,7 @@
 ---
 title: "Wish I had a camera"
 datetime: 2026-08-15
+tags: [solitude, mind]
 ---
 
 Lost..

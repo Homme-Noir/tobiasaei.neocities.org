@@ -1,6 +1,7 @@
 ---
 title: "White lily"
 datetime: Forgotten
+tags: [violence]
 ---
 
 In the spring, in a town nearly forgotten,  

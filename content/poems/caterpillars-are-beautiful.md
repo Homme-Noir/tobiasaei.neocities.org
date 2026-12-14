@@ -1,6 +1,7 @@
 ---
 title: "Caterpillars are beautiful"
 datetime: Forgotten
+tags: [self, body]
 ---
 
 The incel to trans pipeline is real I have discovered.

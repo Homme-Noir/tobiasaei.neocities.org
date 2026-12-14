@@ -1,48 +1,88 @@
 /* ============================================================
    writings.css — "Scattered Writings" (.page-writings)
 
-   An index of poems beside a reader. The index is a scrollable
-   table of contents; the reader sets one poem at a time with room
-   to breathe: stanzas, section numerals and the signature.
+   Filter bar on top; below it a grouped index of poems beside a
+   reader that sets one poem at a time. On phones the index is a
+   drawer above the reader.
    ============================================================ */
 
 .writings-layout {
-	width: min(1120px, 100%);
+	width: min(1140px, 100%);
 	padding: clamp(1.5rem, 4vw, 2.5rem) 0 6rem;
 }
 
 .writings-shell {
 	display: grid;
-	grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+	grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
 	gap: 1rem;
 	align-items: start;
 }
 
-/* ---- Index ---- */
-.writings-index-panel {
+/* ============================================================
+   Index
+   ============================================================ */
+.index-drawer {
 	position: sticky;
 	top: 1rem;
-	padding: 0.9rem 0.6rem 0.6rem;
+	padding: 0.85rem 0.45rem 0.45rem;
 }
 
-.writings-index-panel .panel-label {
-	padding: 0 0.4rem;
+.index-drawer > summary {
+	padding: 0 0.55rem;
+	list-style: none;
+	cursor: default;
+}
+
+.index-drawer > summary::-webkit-details-marker {
+	display: none;
 }
 
 .writings-index {
-	list-style: none;
-	margin: 0;
-	padding: 0 0.2rem 0 0;
-	max-height: calc(100vh - 8rem);
+	max-height: calc(100vh - 7.5rem);
 	overflow-y: auto;
+	padding-right: 0.15rem;
 	scrollbar-width: thin;
 	scrollbar-color: var(--color-3) transparent;
 }
 
+.index-group + .index-group {
+	margin-top: 0.4rem;
+}
+
+.index-group-label {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	margin: 0;
+	padding: 0.4rem 0.6rem 0.3rem;
+	background: var(--color-2);
+	border-bottom: 1px solid rgba(var(--color-3-rgb), 0.9);
+	font-family: var(--font-display);
+	font-size: 0.86rem;
+	font-weight: 600;
+	color: var(--color-8);
+}
+
+.index-group-label span {
+	font-family: var(--font-mono);
+	font-size: 0.62rem;
+	font-weight: 400;
+	color: rgba(var(--color-8-rgb), 0.7);
+}
+
+.index-list {
+	list-style: none;
+	margin: 0;
+	padding: 0.2rem 0 0;
+}
+
 .index-link {
 	display: grid;
-	gap: 0.1rem;
-	padding: 0.55rem 0.6rem;
+	gap: 0.12rem;
+	padding: 0.45rem 0.6rem;
 	border-left: 2px solid transparent;
 	border-radius: 0 0.4rem 0.4rem 0;
 	color: var(--ink);
@@ -64,7 +104,7 @@
 
 .index-title {
 	font-family: var(--font-display);
-	font-size: 0.98rem;
+	font-size: 0.95rem;
 	line-height: 1.3;
 	overflow-wrap: anywhere;
 }
@@ -73,46 +113,67 @@
 	color: var(--color-8);
 }
 
-.index-series {
+.index-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.55rem;
 	font-family: var(--font-mono);
-	font-size: 0.62rem;
-	letter-spacing: 0.12em;
+	font-size: 0.6rem;
+	color: rgba(var(--color-8-rgb), 0.75);
+}
+
+.index-series {
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--color-6);
 }
 
-.index-meta {
+.index-snippet {
+	margin-top: 0.15rem;
 	font-family: var(--font-mono);
-	font-size: 0.64rem;
-	color: rgba(var(--color-8-rgb), 0.75);
+	font-size: 0.66rem;
+	line-height: 1.45;
+	color: rgba(var(--color-9-rgb), 0.85);
 }
 
 .index-empty {
+	margin: 0;
 	padding: 0.8rem 0.6rem;
 	font-size: 0.78rem;
 	color: var(--accent-warm);
 }
 
-/* ---- Reader ---- */
+/* ============================================================
+   Reader
+   ============================================================ */
 .poem-reader {
 	min-height: 60vh;
 	padding: clamp(1.4rem, 4vw, 2.6rem) clamp(1.2rem, 5vw, 3.4rem);
 	outline: none;
+	scroll-margin-top: 1rem;
 }
 
 .poem-loading {
-	margin: 0;
+	margin: 0 0 0.8rem;
 	color: var(--accent-warm);
 	font-size: 0.85rem;
 }
 
 .poem-head {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"kicker tools"
+		"title title"
+		"meta meta";
+	align-items: center;
 	margin-bottom: 1.6rem;
 	padding-bottom: 1.1rem;
 	border-bottom: 1px dashed rgba(var(--color-5-rgb), 0.45);
 }
 
 .poem-kicker {
+	grid-area: kicker;
 	margin: 0;
 	font-family: var(--font-mono);
 	font-size: 0.62rem;
@@ -121,8 +182,36 @@
 	color: var(--accent-hot);
 }
 
+.poem-kicker.is-series {
+	color: var(--color-6);
+}
+
+.poem-tools {
+	grid-area: tools;
+	display: flex;
+	gap: 0.4rem;
+}
+
+.poem-tool {
+	padding: 0.25rem 0.6rem;
+	border: 1px solid var(--panel-border);
+	border-radius: 999px;
+	background: var(--color-1);
+	color: var(--accent-warm);
+	font-family: var(--font-mono);
+	font-size: 0.64rem;
+	cursor: pointer;
+}
+
+.poem-tool:hover,
+.poem-tool:focus-visible {
+	border-color: var(--color-6);
+	color: var(--ink);
+}
+
 .poem-title {
-	margin: 0.3rem 0 0;
+	grid-area: title;
+	margin: 0.4rem 0 0;
 	font-family: var(--font-display);
 	font-size: clamp(1.8rem, 4.5vw, 2.7rem);
 	font-weight: 600;
@@ -131,20 +220,29 @@
 	overflow-wrap: anywhere;
 }
 
+.poem-head .tag-row {
+	grid-column: 1 / -1;
+}
+
+.index-tags {
+	color: rgba(var(--color-9-rgb), 0.55);
+}
+
 .poem-meta {
+	grid-area: meta;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.35rem 1rem;
+	gap: 0.3rem 0;
 	margin: 0.6rem 0 0;
 	font-family: var(--font-mono);
 	font-size: 0.68rem;
 	color: var(--accent-warm);
 }
 
-.poem-series {
-	color: var(--color-6);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+.poem-meta > * + *::before {
+	content: "·";
+	margin: 0 0.55rem;
+	color: rgba(var(--color-8-rgb), 0.5);
 }
 
 .poem-body {
@@ -190,20 +288,29 @@
 	color: var(--color-8);
 }
 
-/* ---- Previous / next ---- */
+/* previous / position / next */
 .poem-nav {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
 	gap: 0.6rem;
 	margin-top: 2.2rem;
 	padding-top: 1.1rem;
 	border-top: 1px solid var(--panel-border);
 }
 
+.poem-position {
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	color: rgba(var(--color-8-rgb), 0.8);
+	text-align: center;
+}
+
 .poem-nav-link {
 	display: grid;
 	gap: 0.15rem;
-	padding: 0.65rem 0.8rem;
+	min-width: 0;
+	padding: 0.6rem 0.8rem;
 	border: 1px solid var(--panel-border);
 	border-radius: 0.5rem;
 	background: var(--color-1);
@@ -233,28 +340,84 @@
 
 .poem-nav-title {
 	font-family: var(--font-display);
-	font-size: 0.92rem;
+	font-size: 0.9rem;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-/* ---- Small screens: reader first, index below ---- */
+.poem-keys {
+	margin: 0.9rem 0 0;
+	font-family: var(--font-mono);
+	font-size: 0.6rem;
+	color: rgba(var(--color-8-rgb), 0.55);
+	text-align: center;
+}
+
+/* ============================================================
+   Phones: index becomes a drawer above the reader
+   ============================================================ */
 @media (max-width: 820px) {
 	.writings-shell {
 		grid-template-columns: 1fr;
 	}
 
-	.poem-reader {
-		order: -1;
-		min-height: 0;
-	}
-
-	.writings-index-panel {
+	.index-drawer {
 		position: static;
 	}
 
+	.index-drawer > summary {
+		cursor: pointer;
+	}
+
+	.index-drawer > summary > span:first-child::before {
+		content: "▸ ";
+	}
+
+	.index-drawer[open] > summary > span:first-child::before {
+		content: "▾ ";
+	}
+
+	.index-drawer[open] > summary {
+		margin-bottom: 0.5rem;
+	}
+
+	.index-drawer:not([open]) > summary {
+		margin-bottom: 0;
+	}
+
 	.writings-index {
-		max-height: 22rem;
+		max-height: 24rem;
+	}
+
+	.poem-reader {
+		min-height: 0;
+	}
+
+	.poem-keys {
+		display: none;
+	}
+}
+
+@media (max-width: 480px) {
+	.poem-head {
+		grid-template-areas:
+			"kicker kicker"
+			"title title"
+			"meta meta"
+			"tools tools";
+	}
+
+	.poem-tools {
+		margin-top: 0.8rem;
+	}
+
+	.poem-nav {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.poem-position {
+		grid-column: 1 / -1;
+		order: -1;
 	}
 }

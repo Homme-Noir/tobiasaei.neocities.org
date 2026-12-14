@@ -138,12 +138,13 @@ Entry text goes here.
 | `title` | yes | Must be unique within its folder. Wrap it in quotes if it starts with a quote or looks like a number or date (`title: "2026-12-07"`). |
 | `datetime` | no | `YYYY-MM-DD`. Leave it out (or write `Forgotten`) when the date is unknown. |
 | `isIndex` | no | Journal only. `true` puts the entry under the journal’s index filter. Defaults to `false`. |
+| `tags` | no | Topics, written `tags: [love, family]`. Lower case. They become the Topic filter on the writings and journal pages, and each tag on a poem or entry can be clicked to filter by it. |
 | `series` | no | Poems only. Poems with the same series name get their own tab on the writings page (for example `Dungeon Train`). |
 | `part` | no | Poems only, needs `series`. Whole number giving the poem’s place in its series (1, 2, 3…), unique within the series. |
 
 The body must not be empty. It is shown as plain text with its line breaks kept. Obsidian links such as `[[beauty]]` or `[[beauty|my notes on beauty]]` appear as plain words; embeds (`![[...]]`) are not supported and the build prints a warning for them.
 
-Poems are listed newest first (or A to Z), then undated poems; a series tab lists its poems in `part` order. Each poem has a shareable link such as `writings.html#empty-expanse`, made from its title. Journal entries are grouped by year, render their Markdown (headings, lists, quotes, links), fold when long, and link the same way (`journal.html#2026-12-01`). A leading `## Notes` heading from Obsidian daily notes is hidden.
+Both pages have a filter bar: search (press `/`), time (year, then month), topic and, for poems, collection; for the journal, type (daily notes, reflections, index). Filters live in the URL, so a filtered view can be shared, and on phones they fold into a "Filters" drawer. Poems are listed newest first (or A to Z), then undated poems; a series tab lists its poems in `part` order. Each poem has a shareable link such as `writings.html#empty-expanse`, made from its title. Journal entries are grouped by year, render their Markdown (headings, lists, quotes, links), fold when long, and link the same way (`journal.html#2026-12-01`). A leading `## Notes` heading from Obsidian daily notes is hidden.
 
 ### Generating the JSON
 
@@ -158,5 +159,6 @@ You don’t have to run it before pushing: the deploy workflow builds the JSON i
 
 Generated outputs:
 
-- `public/data/vault-poems.json` — entries with `title`, `content`, `datetime`, and `series`/`part` when set
+- `public/data/vault-poems.json` — entries with `title`, `content`, `datetime`, and `tags`/`series`/`part` when set
+- `public/data/vault-journal.json` also carries `tags` when set
 - `public/data/vault-journal.json` — entries with `title`, `content`, `datetime`, `isIndex`

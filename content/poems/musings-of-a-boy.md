@@ -1,6 +1,7 @@
 ---
 title: "Musings of a boy"
 datetime: Forgotten
+tags: [self]
 ---
 
 Who am I? What am I?

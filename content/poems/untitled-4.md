@@ -1,6 +1,7 @@
 ---
 title: "Untitled 4"
 datetime: 2026-11-12
+tags: [self]
 ---
 
 I live in a world far removed from reality

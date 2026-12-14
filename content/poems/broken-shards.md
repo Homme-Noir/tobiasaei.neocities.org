@@ -1,6 +1,7 @@
 ---
 title: "Broken Shards"
 datetime: Forgotten
+tags: [violence, self]
 ---
 
 I see… him,

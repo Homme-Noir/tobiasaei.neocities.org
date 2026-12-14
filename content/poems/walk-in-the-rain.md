@@ -1,6 +1,7 @@
 ---
 title: "Walk in the rain"
 datetime: Forgotten
+tags: [nature]
 ---
 
 Theme: a walk in the rain

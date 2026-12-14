@@ -1,32 +1,30 @@
 /* Shared floating radio player. */
 (function () {
   var RADIO_STATE_KEY = "taeiRadioStateV1";
+  /*
+   * Stations: cliamp radio (https://radio.cliamp.stream), the channels behind
+   * cliamp's built-in radio view. List from https://radio.cliamp.stream/stations
+   * (checked 14 Dec 2026). The server sends CORS headers, so the music page's
+   * analyser can read the stream. Also used by radio-player.html.
+   */
   var RADIO_STATIONS = [
-    {
-      id: "lofigirl",
-      label: "SomaFM: Groove Salad",
-      sources: [
-        "https://ice1.somafm.com/groovesalad-128-mp3",
-        "https://ice2.somafm.com/groovesalad-128-mp3",
-      ],
-    },
-    {
-      id: "bootlegboy",
-      label: "SomaFM: Illinois Street Lounge",
-      sources: [
-        "https://ice1.somafm.com/illstreet-128-mp3",
-        "https://ice2.somafm.com/illstreet-128-mp3",
-      ],
-    },
-    {
-      id: "chillhop",
-      label: "SomaFM: Lush",
-      sources: [
-        "https://ice1.somafm.com/lush-128-mp3",
-        "https://ice2.somafm.com/lush-128-mp3",
-      ],
-    },
+    { id: "lofi", label: "Lofi", sources: ["https://radio.cliamp.stream/lofi/stream"] },
+    { id: "synthwave", label: "Synthwave", sources: ["https://radio.cliamp.stream/synthwave/stream"] },
+    { id: "chiptune", label: "Chiptunes", sources: ["https://radio.cliamp.stream/chiptune/stream"] },
+    { id: "amiga", label: "Amiga", sources: ["https://radio.cliamp.stream/amiga/stream"] },
+    { id: "meditative", label: "Meditative", sources: ["https://radio.cliamp.stream/meditative/stream"] },
+    { id: "omarchy", label: "Omarchy", sources: ["https://radio.cliamp.stream/omarchy/stream"] },
+    { id: "edm", label: "EDM", sources: ["https://radio.cliamp.stream/edm/stream"] },
+    { id: "ncs", label: "NCS", sources: ["https://radio.cliamp.stream/ncs/stream"] },
+    { id: "ncs-chill", label: "NCS Chill", sources: ["https://radio.cliamp.stream/ncs-chill/stream"] },
+    { id: "ncs-house", label: "NCS House", sources: ["https://radio.cliamp.stream/ncs-house/stream"] },
+    { id: "ncs-pop", label: "NCS Pop", sources: ["https://radio.cliamp.stream/ncs-pop/stream"] },
+    { id: "ncs-dubstep", label: "NCS Dubstep", sources: ["https://radio.cliamp.stream/ncs-dubstep/stream"] },
+    { id: "ncs-dnb", label: "NCS Drum & Bass", sources: ["https://radio.cliamp.stream/ncs-dnb/stream"] },
+    { id: "ncs-trap", label: "NCS Trap", sources: ["https://radio.cliamp.stream/ncs-trap/stream"] },
+    { id: "ncs-phonk", label: "NCS Phonk", sources: ["https://radio.cliamp.stream/ncs-phonk/stream"] },
   ];
+  window.TAE_RADIO_STATIONS = RADIO_STATIONS;
 
   function readLocalStorageJson(key) {
     try {
@@ -70,6 +68,7 @@
       audio = document.createElement("audio");
       audio.setAttribute("data-lofi-audio", "");
       audio.preload = "none";
+      audio.crossOrigin = "anonymous"; // lets the spectrum analyser read the stream
       audio.style.display = "none";
       root.appendChild(audio);
     }
@@ -82,12 +81,16 @@
     }
 
     if (!station.options.length) {
+      var group = document.createElement("optgroup");
+      group.label = "cliamp radio";
       for (var i = 0; i < RADIO_STATIONS.length; i++) {
         var opt = document.createElement("option");
         opt.value = RADIO_STATIONS[i].id;
         opt.textContent = RADIO_STATIONS[i].label;
-        station.appendChild(opt);
+        group.appendChild(opt);
       }
+      station.appendChild(group);
+      station.title = "cliamp radio · radio.cliamp.stream";
     }
 
     var stored = readLocalStorageJson(RADIO_STATE_KEY) || {};

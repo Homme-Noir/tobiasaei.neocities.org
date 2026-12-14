@@ -13,7 +13,6 @@
     ".weekly-list > li",
     ".tape-picks > .tape-card",
     ".projects-grid .projects-card",
-    ".writings-index > li",
     ".journal-timeline .journal-entry",
     ".random-bento .random-tile",
     ".guestbook-entries .guestbook-entry",
@@ -83,7 +82,8 @@
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
         n.classList.add("stagger-in");
-        n.style.setProperty("--stagger-delay", String(i * 70) + "ms");
+        // Cap the delay so long lists don't trickle in for seconds.
+        n.style.setProperty("--stagger-delay", String(Math.min(i, 8) * 70) + "ms");
       }
     }
   }

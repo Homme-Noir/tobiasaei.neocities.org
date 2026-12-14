@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Journal — Dreamless_Boy" />
+    <meta name="description" content="Journal — Dreamless_Boy. Timestamped fragments of thoughts." />
     <title>Dreamless_Boy | Journal</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="css/pages/journal.css" />
   </head>
   <body>
+    <a class="skip-link" href="#journal-entries">Skip to the entries</a>
     <div id="container">
       <nav class="page-home-nav" aria-label="Page navigation">
         <a class="page-home-link" href="home.html" aria-label="Go to Home">
@@ -16,60 +17,59 @@
         </a>
       </nav>
       <div class="journal-layout">
-        <main class="journal-stream">
-          <header class="page-head journal-head">
+        <main class="journal-main">
+          <header class="page-head">
             <h1>Inner Monologue</h1>
             <p>Timestamped fragments of thoughts.</p>
+            <p class="page-stats" id="journal-stats" aria-live="polite">counting entries…</p>
           </header>
-          <div class="toolbar" aria-label="Journal filters">
-            <div class="chip-row" role="tablist" aria-label="Entry types" id="journal-tabs">
-              <button
-                type="button"
-                role="tab"
-                aria-selected="true"
-                aria-controls="journal-entries"
-                class="chip active"
-                data-journal-filter="journal"
-              >
-                [Journal]
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="journal-entries"
-                class="chip"
-                data-journal-filter="indexes"
-              >
-                [Indexes]
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="journal-entries"
-                class="chip"
-                data-journal-filter="all"
-              >
-                [All]
+
+          <form class="filter-bar console-panel" role="search" aria-label="Find an entry" id="journal-filters">
+            <div class="filter-top">
+              <label class="filter-search">
+                <span class="filter-search-icon" aria-hidden="true">⌕</span>
+                <span class="sr-only">Search the journal</span>
+                <input
+                  type="search"
+                  id="journal-search"
+                  placeholder="search entries  ( / )"
+                  autocomplete="off"
+                  enterkeyhint="search"
+                />
+              </label>
+              <label class="filter-sort">
+                <span class="filter-sort-label">Order</span>
+                <select id="journal-order">
+                  <option value="newest">newest first</option>
+                  <option value="oldest">oldest first</option>
+                </select>
+              </label>
+              <button type="button" class="filter-action" id="journal-expand" aria-pressed="false">
+                <span aria-hidden="true">↕</span> <span data-label>expand all</span>
               </button>
             </div>
-            <label class="toolbar-search">
-              <span class="sr-only">Search the journal</span>
-              <input
-                type="search"
-                id="journal-search"
-                placeholder="search entries"
-                autocomplete="off"
-              />
-            </label>
+            <details class="facet-drawer" id="journal-facet-drawer" open>
+              <summary>Filters <span class="facet-active" data-facet-active></span></summary>
+              <div class="facets" id="journal-facets"></div>
+            </details>
+            <div class="filter-summary">
+              <p id="journal-summary" aria-live="polite"></p>
+              <button type="button" class="filter-clear" id="journal-clear" hidden>clear filters ✕</button>
+            </div>
+          </form>
+
+          <div class="journal-shell">
+            <div id="journal-entries" class="journal-timeline" tabindex="-1"></div>
+            <aside class="journal-rail" aria-label="On this page">
+              <p class="panel-label"><span>On this page</span></p>
+              <nav id="journal-rail-nav"></nav>
+            </aside>
           </div>
-          <p class="journal-count" id="journal-count" aria-live="polite">Loading entries…</p>
-          <div id="journal-entries" class="journal-timeline" role="tabpanel"></div>
         </main>
       </div>
     </div>
     <script src="js/utils.js" defer></script>
+    <script src="js/filters.js" defer></script>
     <script src="js/lofi-player.js" defer></script>
     <script src="js/site.js" defer></script>
     <script src="js/pages/journal.js" defer></script>

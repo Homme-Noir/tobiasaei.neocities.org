@@ -1,6 +1,7 @@
 ---
 title: "Wild Addiction"
 datetime: Forgotten
+tags: [mind]
 ---
 
 My dearest nettle,

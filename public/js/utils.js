@@ -170,9 +170,9 @@
   /* ---------- light Markdown (safe: builds DOM, never parses HTML) ---------- */
 
   var INLINE_RE =
-    /(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))/g;
+    /(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[a-z0-9-]+)\))/g;
 
-  /** Inline bits: **bold**, *italic*, `code`, [text](https://...). */
+  /** Inline bits: **bold**, *italic*, `code`, [text](https://...) and [text](#on-this-page). */
   function renderInline(text) {
     var frag = document.createDocumentFragment();
     var last = 0;
@@ -182,6 +182,8 @@
       if (bold) frag.appendChild(el("strong", { text: bold }));
       else if (italic) frag.appendChild(el("em", { text: italic }));
       else if (code) frag.appendChild(el("code", { text: code }));
+      else if (href.charAt(0) === "#")
+        frag.appendChild(el("a", { href: href, className: "internal-link", text: label }));
       else
         frag.appendChild(
           el("a", { href: href, target: "_blank", rel: "noopener noreferrer", text: label }),
@@ -295,6 +297,63 @@
     return frag;
   }
 
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function queryWords(query) {
+    return String(query || "").toLowerCase().split(/\s+/).filter(function (w) {
+      return w.length > 0;
+    });
+  }
+
+  /** Wrap every match of the query's words in <mark>, touching text nodes only. */
+  function highlight(root, query) {
+    var words = queryWords(query);
+    if (!words.length || !root) return 0;
+    var re = new RegExp("(" + words.map(escapeRegExp).join("|") + ")", "gi");
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var hits = 0;
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      re.lastIndex = 0;
+      if (!re.test(text)) return;
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      text.replace(re, function (m, _g, offset) {
+        if (offset > last) frag.appendChild(document.createTextNode(text.slice(last, offset)));
+        frag.appendChild(el("mark", { className: "hit" }, m));
+        hits++;
+        last = offset + m.length;
+        return m;
+      });
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    return hits;
+  }
+
+  /** The first line of text containing any query word, trimmed to ~90 chars around it. */
+  function matchSnippet(text, query) {
+    var words = queryWords(query);
+    if (!words.length) return "";
+    var lines = String(text || "").split("\n");
+    for (var i = 0; i < lines.length; i++) {
+      var lower = lines[i].toLowerCase();
+      for (var w = 0; w < words.length; w++) {
+        var at = lower.indexOf(words[w]);
+        if (at === -1) continue;
+        var line = lines[i].trim().replace(/^[-*>#\s]+/, "");
+        if (line.length <= 90) return line;
+        var start = Math.max(0, line.toLowerCase().indexOf(words[w]) - 35);
+        return (start ? "…" : "") + line.slice(start, start + 85).trim() + "…";
+      }
+    }
+    return "";
+  }
+
   function refreshStagger() {
     if (typeof window.TAE_REFRESH_STAGGER === "function") {
       window.TAE_REFRESH_STAGGER();
@@ -318,6 +377,8 @@
     renderInline: renderInline,
     renderMarkdown: renderMarkdown,
     renderPoem: renderPoem,
+    highlight: highlight,
+    matchSnippet: matchSnippet,
     refreshStagger: refreshStagger,
   };
 })();

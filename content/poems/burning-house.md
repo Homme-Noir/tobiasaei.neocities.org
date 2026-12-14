@@ -1,6 +1,7 @@
 ---
 title: "Burning house"
 datetime: Forgotten
+tags: [mind]
 ---
 
 The temperature keeps rising higher and higher,

@@ -1,37 +1,15 @@
 (function () {
   var RADIO_STATE_KEY = "taeiRadioStateV1";
   var RADIO_COMMAND_KEY = "taeiRadioCommandV1";
-  var RADIO_STATIONS = [
-    {
-      id: "lofigirl",
-      label: "SomaFM: Groove Salad",
-      sources: [
-        "https://ice1.somafm.com/groovesalad-128-mp3",
-        "https://ice2.somafm.com/groovesalad-128-mp3",
-      ],
-    },
-    {
-      id: "bootlegboy",
-      label: "SomaFM: Illinois Street Lounge",
-      sources: [
-        "https://ice1.somafm.com/illstreet-128-mp3",
-        "https://ice2.somafm.com/illstreet-128-mp3",
-      ],
-    },
-    {
-      id: "chillhop",
-      label: "SomaFM: Lush",
-      sources: [
-        "https://ice1.somafm.com/lush-128-mp3",
-        "https://ice2.somafm.com/lush-128-mp3",
-      ],
-    },
-  ];
+  // Shared station list, defined in js/lofi-player.js.
+  var RADIO_STATIONS = window.TAE_RADIO_STATIONS || [];
+  if (!RADIO_STATIONS.length) return;
 
   var stationText = document.getElementById("station");
   var stateText = document.getElementById("state");
   var audio = new Audio();
   audio.preload = "none";
+  audio.crossOrigin = "anonymous";
   var currentStationId = RADIO_STATIONS[0].id;
 
   function resolveStation(id) {

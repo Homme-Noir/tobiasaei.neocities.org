@@ -1,6 +1,7 @@
 ---
 title: "Les Feuilles Rouges"
 datetime: Forgotten
+tags: [violence, death]
 ---
 
 As the crimson showers fall from the sky,

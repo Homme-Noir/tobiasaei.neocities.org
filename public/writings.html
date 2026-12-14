@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Writings — Dreamless_Boy" />
+    <meta name="description" content="Writings — Dreamless_Boy. Poems from my obsidian vault." />
     <title>Dreamless_Boy | Writings</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="css/pages/writings.css" />
   </head>
   <body>
+    <a class="skip-link" href="#poem-reader">Skip to the poem</a>
     <div id="container">
       <nav class="page-home-nav" aria-label="Page navigation">
         <a class="page-home-link" href="home.html" aria-label="Go to Home">
@@ -20,54 +21,55 @@
           <header class="page-head">
             <h1>Scattered Writings</h1>
             <p>Poems from my obsidian vault.</p>
+            <p class="page-stats" id="writings-stats" aria-live="polite">counting poems…</p>
           </header>
 
-          <div class="toolbar" aria-label="Poem filters">
-            <div class="chip-row" role="tablist" aria-label="Collections" id="writings-tabs">
-              <button
-                type="button"
-                role="tab"
-                aria-selected="true"
-                aria-controls="writings-index"
-                class="chip active"
-                data-collection="all"
-              >
-                [All]
+          <form class="filter-bar console-panel" role="search" aria-label="Find a poem" id="writings-filters">
+            <div class="filter-top">
+              <label class="filter-search">
+                <span class="filter-search-icon" aria-hidden="true">⌕</span>
+                <span class="sr-only">Search titles and lines</span>
+                <input
+                  type="search"
+                  id="writings-search"
+                  placeholder="search titles and lines  ( / )"
+                  autocomplete="off"
+                  enterkeyhint="search"
+                />
+              </label>
+              <label class="filter-sort">
+                <span class="filter-sort-label">Order</span>
+                <select id="writings-sort">
+                  <option value="newest">newest first</option>
+                  <option value="oldest">oldest first</option>
+                  <option value="title">title a → z</option>
+                  <option value="longest">longest first</option>
+                </select>
+              </label>
+              <button type="button" class="filter-action" id="random-poem">
+                <span aria-hidden="true">↯</span> random poem
               </button>
             </div>
-            <label class="toolbar-search">
-              <span class="sr-only">Search poems</span>
-              <input
-                type="search"
-                id="writings-search"
-                placeholder="search titles and lines"
-                autocomplete="off"
-              />
-            </label>
-            <label class="toolbar-select">
-              <span class="sr-only">Sort poems</span>
-              <select id="writings-sort">
-                <option value="newest">newest first</option>
-                <option value="title">a → z</option>
-              </select>
-            </label>
-          </div>
+            <details class="facet-drawer" id="writings-facet-drawer" open>
+              <summary>Filters <span class="facet-active" data-facet-active></span></summary>
+              <div class="facets" id="writings-facets"></div>
+            </details>
+            <div class="filter-summary">
+              <p id="writings-summary" aria-live="polite"></p>
+              <button type="button" class="filter-clear" id="writings-clear" hidden>clear filters ✕</button>
+            </div>
+          </form>
 
           <div class="writings-shell">
-            <aside class="writings-index-panel console-panel" aria-label="Poem index">
-              <p class="panel-label">
+            <details class="index-drawer console-panel" id="index-drawer" open>
+              <summary class="panel-label">
                 <span>Index</span>
-                <span id="writings-count" aria-live="polite">loading…</span>
-              </p>
-              <ol class="writings-index" id="writings-index" role="tabpanel"></ol>
-            </aside>
+                <span id="writings-count">…</span>
+              </summary>
+              <nav class="writings-index" id="writings-index" aria-label="Poems"></nav>
+            </details>
 
-            <article
-              class="poem-reader console-panel"
-              id="poem-reader"
-              aria-live="polite"
-              tabindex="-1"
-            >
+            <article class="poem-reader console-panel" id="poem-reader" tabindex="-1" aria-live="polite">
               <p class="poem-loading">Opening the vault…</p>
             </article>
           </div>
@@ -75,6 +77,7 @@
       </div>
     </div>
     <script src="js/utils.js" defer></script>
+    <script src="js/filters.js" defer></script>
     <script src="js/lofi-player.js" defer></script>
     <script src="js/site.js" defer></script>
     <script src="js/pages/writings.js" defer></script>

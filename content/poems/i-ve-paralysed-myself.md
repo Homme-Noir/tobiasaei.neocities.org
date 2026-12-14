@@ -1,6 +1,7 @@
 ---
 title: "I've paralysed myself"
 datetime: 2026-07-23
+tags: [mind]
 ---
 
 How do I turn on my brain? 

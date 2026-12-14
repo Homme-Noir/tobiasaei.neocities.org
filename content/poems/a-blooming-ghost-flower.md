@@ -1,6 +1,7 @@
 ---
 title: "A blooming ghost flower"
 datetime: Forgotten
+tags: [violence, love]
 ---
 
 The pungent smell of blood spreads,

@@ -1,6 +1,7 @@
 ---
 title: "Bitter"
 datetime: 2026-10-27
+tags: [mind]
 ---
 
 A memory

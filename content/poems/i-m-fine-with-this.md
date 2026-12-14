@@ -1,6 +1,7 @@
 ---
 title: "I'm fine with this"
 datetime: Forgotten
+tags: [mind, self]
 ---
 
 To me

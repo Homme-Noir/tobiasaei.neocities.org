@@ -1,6 +1,7 @@
 ---
 title: "My motherland"
 datetime: Forgotten
+tags: [heritage]
 ---
 
 My motherland, the land of wasted talents,

@@ -1,6 +1,7 @@
 ---
 title: "I met a girl"
 datetime: 2026-10-04
+tags: [love]
 ---
 
 I met her a while back though I've never seen her in person  

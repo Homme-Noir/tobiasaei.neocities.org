@@ -1,6 +1,7 @@
 ---
 title: "To the medical one"
 datetime: 2026-05-20
+tags: [family]
 ---
 
 Temi,

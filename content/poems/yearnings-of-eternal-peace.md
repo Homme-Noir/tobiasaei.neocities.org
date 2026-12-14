@@ -1,6 +1,7 @@
 ---
 title: "Yearnings of Eternal Peace"
 datetime: Forgotten
+tags: [death]
 ---
 
 Dear death,

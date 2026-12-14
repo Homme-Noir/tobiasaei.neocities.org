@@ -1,6 +1,7 @@
 ---
 title: "Introspection"
 datetime: Forgotten
+tags: [self, music]
 ---
 
 As I lie here with my thoughts,

@@ -1,6 +1,7 @@
 ---
 title: "ṣubu lori ọjọ buburu"
 datetime: Forgotten
+tags: [heritage, mind]
 ---
 
 Mr. Murphy’s left the town,
