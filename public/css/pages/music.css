@@ -539,6 +539,7 @@ a.weekly-name:hover {
 
 .tape-search {
 	display: block;
+	max-width: 22rem;
 	margin: 0.8rem 0;
 }
 

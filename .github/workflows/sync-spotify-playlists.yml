@@ -94,6 +94,12 @@ jobs:
           NEOCITIES_SITENAME: tobiasaei
         run: python scripts/fetch_neocities_site_stats.py
 
+      - name: Check site files and scripts
+        if: steps.playlist_diff.outputs.changed == 'true'
+        run: |
+          python scripts/check_site.py
+          for f in public/js/*.js public/js/pages/*.js; do node --check "$f"; done
+
       - name: Deploy to Neocities
         if: steps.playlist_diff.outputs.changed == 'true'
         uses: bcomnes/deploy-to-neocities@v3

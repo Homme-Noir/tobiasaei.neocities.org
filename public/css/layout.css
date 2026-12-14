@@ -23,10 +23,8 @@
 	max-width: none;
 }
 
-.music-layout,
-.writings-layout,
+/* Pages without their own width (music, writings and journal set theirs). */
 .projects-layout,
-.journal-layout,
 .random-layout,
 .photography-layout {
 	width: min(1000px, 100%);

@@ -5,7 +5,7 @@
    * Stations: cliamp radio (https://radio.cliamp.stream), the channels behind
    * cliamp's built-in radio view. List from https://radio.cliamp.stream/stations
    * (checked 14 Dec 2026). The server sends CORS headers, so the music page's
-   * analyser can read the stream. Also used by radio-player.html.
+   * analyser can read the stream.
    */
   var RADIO_STATIONS = [
     { id: "lofi", label: "Lofi", sources: ["https://radio.cliamp.stream/lofi/stream"] },
@@ -25,6 +25,18 @@
     { id: "ncs-phonk", label: "NCS Phonk", sources: ["https://radio.cliamp.stream/ncs-phonk/stream"] },
   ];
   window.TAE_RADIO_STATIONS = RADIO_STATIONS;
+
+  // Tiny element builder (this file loads on pages without utils.js).
+  function make(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      node.setAttribute(k, attrs[k]);
+    });
+    [].concat(children || []).forEach(function (c) {
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
 
   function readLocalStorageJson(key) {
     try {
@@ -51,10 +63,15 @@
       root = document.createElement("div");
       root.className = "lofi-player";
       root.setAttribute("data-lofi-player", "");
-      root.innerHTML =
-        '<button type="button" class="lofi-toggle" data-lofi-toggle aria-pressed="false">Play radio</button>' +
-        '<label class="lofi-station-wrap"><span class="sr-only">Radio station</span><select class="lofi-station" data-lofi-station aria-label="Radio station"></select></label>' +
-        '<label class="lofi-volume-wrap"><span class="sr-only">Radio volume</span><input type="range" class="lofi-volume" data-lofi-volume min="0" max="1" step="0.05" value="0.45" aria-label="Radio volume" /></label>';
+      root.appendChild(make("button", { type: "button", class: "lofi-toggle", "data-lofi-toggle": "", "aria-pressed": "false" }, "Play radio"));
+      root.appendChild(make("label", { class: "lofi-station-wrap" }, [
+        make("span", { class: "sr-only" }, "Radio station"),
+        make("select", { class: "lofi-station", "data-lofi-station": "", "aria-label": "Radio station" }),
+      ]));
+      root.appendChild(make("label", { class: "lofi-volume-wrap" }, [
+        make("span", { class: "sr-only" }, "Radio volume"),
+        make("input", { type: "range", class: "lofi-volume", "data-lofi-volume": "", min: "0", max: "1", step: "0.05", value: "0.45", "aria-label": "Radio volume" }),
+      ]));
       document.body.appendChild(root);
     }
 

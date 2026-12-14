@@ -1,16 +1,18 @@
 ## Status (14 Dec 2026)
 
-Done:
+All the work in sections 1–4 below is done on the `vault-markdown-and-todo` branch,
+plus a refactor, redesigns of the music, writings, journal and start pages, topic
+tags, and the switch to cliamp radio.
 
-- [x] 1. Markdown-based poems and journal: `content/`, `scripts/build_vault_content.py`, `build-vault-content.yml`, migration, README
-- [x] 2. Last.fm now playing: short browser cache, in-flight guard, empty/timeout states, retry button, Last.fm and Spotify links
-- [x] 3. Spotify sync script and workflow improvements
-- [x] 4. Visitor counter: snapshot timestamp, unavailable state, safer snapshot refresh, no needless scheduled deploys
+Still to do:
 
-Still to do by hand:
-
-- [ ] 3. Reauthorise Spotify and replace the `SPOTIFY_REFRESH_TOKEN` secret (steps below; only you can do this)
-- [ ] 8. Test the complete deploy flow from a content edit once these changes are on `main`
+- [ ] Merge the branch into `main`, then watch "Build vault content" and "Deploy to Neocities" (item 8 below)
+- [ ] Reauthorise Spotify and replace the `SPOTIFY_REFRESH_TOKEN` secret (item 5 below; only you can do this)
+- [ ] Transcribe 3 voice notes: `2026-06-21` (held back, audio only) and two clips in `2026-09-18`
+- [ ] On the live site: play the radio (cliamp streams), check now-playing with real scrobbles, check pages on a phone
+- [ ] Review my judgement calls: topic tags, the handwriting transcriptions (9 Jun especially), Dungeon Train dates (file modified dates), No longer Human dated 2026-04-12
+- [ ] Optional: a favicon (every page requests one and gets a 404)
+- [ ] Optional: a script that copies new vault poems and daily notes into `content/`, so updates don’t need doing by hand
 
 ---
 

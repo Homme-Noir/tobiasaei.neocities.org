@@ -6,17 +6,19 @@ Static personal site (HTML, CSS, JS). Deploys to Neocities via GitHub Actions.
 
 - **`public/`** — All files that get deployed to Neocities.
   - **`styles.css`** — Shared entry point: imports `css/palette.css` (the nine colors), `css/base.css` (fonts, tokens, page head), `css/layout.css` (page shell) and `css/components.css` (console panels, toolbar chips, search boxes, lofi player, guestbook).
-  - **`css/pages/<page>.css`** — Each content page links its own stylesheet after `styles.css` (music, writings, journal, projects, random and the 404 page, photography). `css/home.css`, `css/intro.css` and `css/radio-player.css` belong to the home, start and radio pages.
+  - **`css/pages/<page>.css`** — Each content page links its own stylesheet after `styles.css` (music, writings, journal, projects, random and the 404 page, photography). `css/home.css` and `css/intro.css` belong to the home and start pages.
   - **`js/utils.js`** — Shared helpers: `el()` DOM builder, `fetchJSON`, dates, tabs with arrow-key support, and a small Markdown renderer that builds DOM nodes (never `innerHTML`).
   - **`js/lastfm.js`** — Last.fm client for the music page (JSONP, short browser cache, one request in flight per call).
-  - **`js/site.js`** — Shared page setup and animations. **`js/lofi-player.js`** — the floating radio player. **`js/spectrum-visualizer.js`** — the music page analyser.
+  - **`js/filters.js`** — The filter bar used by writings and journal (chips with counts, URL state, phone drawer).
+  - **`js/site.js`** — Shared page setup and animations. **`js/lofi-player.js`** — the floating radio player and its station list ([cliamp radio](https://github.com/bjarneo/cliamp/blob/main/docs/radio.md) channels from radio.cliamp.stream). **`js/spectrum-visualizer.js`** — the music page analyser.
+  - Every page loads its scripts with `defer`, shared scripts first, page script last.
   - **`js/pages/`** — One script per data-driven page.
   - **`data/`** — JSON data consumed by the pages.
 - **`content/poems/`** and **`content/journal/`** — Markdown sources for the writings and journal pages (see [Poems and journal](#poems-and-journal)).
 - **`.github/workflows/neocities.yml`** — Rebuilds the poems and journal JSON, refreshes the visitor snapshot and deploys `public/` to Neocities on every push to `main` (and daily; the daily run only deploys when the visitor count changed).
 - **`.github/workflows/build-vault-content.yml`** — On pushes that touch `content/`, rebuilds the poems and journal JSON, validates it and commits it back if it changed.
 - **`.github/workflows/sync-spotify-playlists.yml`** — Syncs Spotify playlists into `public/data/spotify-playlists.json` and **deploys `public/` to Neocities when that file changes** (needed because pushes from `github-actions[bot]` do not trigger the normal deploy-on-push workflow).
-- **`scripts/`** — Small scripts that update site data for deployment.
+- **`scripts/`** — Small scripts that update site data for deployment. `scripts/check_site.py` checks that every file the HTML and CSS reference exists and that the JSON parses; the deploy workflows run it (and `node --check` on every script) before uploading.
 
 ## Deploy setup (one-time)
 

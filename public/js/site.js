@@ -6,8 +6,6 @@
   var CURRENT_PAGE =
     (CURRENT_FILE || "index.html").replace(/\.html$/, "") || "index";
 
-  var HOME_TITLE = "Dreamless_Boy | Home";
-  var TAB_SUFFIX = " | Dreamless_Boy";
   var SCROLL_THRESHOLD = 300;
   var STAGGER_GROUPS = [
     ".weekly-list > li",
@@ -15,7 +13,6 @@
     ".projects-grid .projects-card",
     ".journal-timeline .journal-entry",
     ".random-bento .random-tile",
-    ".guestbook-entries .guestbook-entry",
     ".deck-directory .deck-card",
   ];
   function rafThrottle(fn) {
@@ -28,17 +25,6 @@
         fn();
       });
     };
-  }
-
-  function applyTabTitleSuffix() {
-    if (document.title === HOME_TITLE) return;
-    if (
-      document.title.indexOf(TAB_SUFFIX) !== -1 ||
-      document.title.indexOf("Dreamless_Boy") !== -1 ||
-      document.title.indexOf("Dreamless Boy") !== -1
-    )
-      return;
-    document.title = document.title + TAB_SUFFIX;
   }
 
   function applyPageBodyClass() {
@@ -95,7 +81,6 @@
 
   function runPageSetup() {
     applyPageBodyClass();
-    applyTabTitleSuffix();
     initScrollToTop();
     if (window.TAE_LOFI_PLAYER && window.TAE_LOFI_PLAYER.init) {
       window.TAE_LOFI_PLAYER.init();

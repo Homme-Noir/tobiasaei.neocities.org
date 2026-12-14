@@ -52,6 +52,11 @@ jobs:
             python scripts/fetch_neocities_site_stats.py
           fi
 
+      - name: Check site files and scripts
+        run: |
+          python scripts/check_site.py
+          for f in public/js/*.js public/js/pages/*.js; do node --check "$f"; done
+
       - name: Validate generated JSON
         run: |
           python - <<'PY'

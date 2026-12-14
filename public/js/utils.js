@@ -67,13 +67,6 @@
     return append(parent, children);
   }
 
-  /** Kept for older callers; prefer el()/text nodes. */
-  function escapeHtml(value) {
-    var div = document.createElement("div");
-    div.textContent = String(value == null ? "" : value);
-    return div.innerHTML;
-  }
-
   function stripHtml(value) {
     var doc = new DOMParser().parseFromString(String(value || ""), "text/html");
     return (doc.body.textContent || "").trim();
@@ -130,41 +123,6 @@
 
   function readingMinutes(text) {
     return Math.max(1, Math.round(wordCount(text) / 220));
-  }
-
-  /* ---------- tabs ---------- */
-
-  /**
-   * Wire a set of role="tab" buttons. Click and arrow keys select;
-   * onChange(value) receives the button's data attribute.
-   */
-  function bindTabs(buttons, attr, onChange) {
-    buttons = Array.prototype.slice.call(buttons);
-    function select(btn, focus) {
-      buttons.forEach(function (b) {
-        var on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-        b.tabIndex = on ? 0 : -1;
-      });
-      if (focus) btn.focus();
-      onChange(btn.getAttribute(attr));
-    }
-    buttons.forEach(function (btn, i) {
-      btn.tabIndex = btn.classList.contains("active") ? 0 : -1;
-      btn.addEventListener("click", function () {
-        select(btn, false);
-      });
-      btn.addEventListener("keydown", function (e) {
-        var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
-          e.key
-        ];
-        if (!step) return;
-        e.preventDefault();
-        select(buttons[(i + step + buttons.length) % buttons.length], true);
-      });
-    });
-    return { select: select };
   }
 
   /* ---------- light Markdown (safe: builds DOM, never parses HTML) ---------- */
@@ -364,7 +322,6 @@
     el: el,
     append: append,
     replaceChildren: replaceChildren,
-    escapeHtml: escapeHtml,
     stripHtml: stripHtml,
     fetchJSON: fetchJSON,
     slugify: slugify,
@@ -373,7 +330,6 @@
     formatDate: formatDate,
     wordCount: wordCount,
     readingMinutes: readingMinutes,
-    bindTabs: bindTabs,
     renderInline: renderInline,
     renderMarkdown: renderMarkdown,
     renderPoem: renderPoem,
