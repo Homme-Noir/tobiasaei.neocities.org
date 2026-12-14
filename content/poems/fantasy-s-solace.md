@@ -1,7 +1,7 @@
 ---
 title: "Fantasy's solace"
 datetime: Forgotten
-tags: [fantasy, solitude]
+tags: [peace, sunset, light, death]
 ---
 
 In a dimly lit room lies a boy,

@@ -1,7 +1,7 @@
 ---
 title: "Today was ok"
 datetime: Forgotten
-tags: [mind]
+tags: [today, life]
 ---
 
 Ephemeral stress,  

@@ -3,7 +3,7 @@ title: "Empty Expanse"
 datetime: 2026-10-29
 series: Dungeon Train
 part: 6
-tags: [game worlds, solitude]
+tags: [journey, peace, silence, solitude, sky]
 ---
 
 1

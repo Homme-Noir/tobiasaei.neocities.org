@@ -1,7 +1,7 @@
 ---
 title: "Stranger"
 datetime: Forgotten
-tags: [self]
+tags: [mirror, identity, change, time]
 ---
 
 I woke up early yesterday morning,

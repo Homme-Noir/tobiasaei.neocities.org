@@ -3,7 +3,7 @@ title: "Alone"
 datetime: 2026-10-28
 series: Dungeon Train
 part: 2
-tags: [game worlds, solitude]
+tags: [alone, loss, memory, flower, journey]
 ---
 
 1

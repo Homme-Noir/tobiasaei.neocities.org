@@ -2,7 +2,7 @@
 title: "random stuff"
 datetime: Forgotten
 isIndex: false
-tags: [self]
+tags: [truth, life]
 ---
 
 - Stare into the abyss and it stares right back at you

@@ -1,7 +1,7 @@
 ---
 title: "Atilade's contract"
 datetime: Forgotten
-tags: [love]
+tags: [valentine, love, heart, courage]
 ---
 
 My heart beats faster and faster,

@@ -94,6 +94,10 @@ jobs:
           NEOCITIES_SITENAME: tobiasaei
         run: python scripts/fetch_neocities_site_stats.py
 
+      - name: Snapshot cliamp radio channels
+        if: steps.playlist_diff.outputs.changed == 'true'
+        run: python scripts/sync_cliamp_radio.py --soft
+
       - name: Check site files and scripts
         if: steps.playlist_diff.outputs.changed == 'true'
         run: |

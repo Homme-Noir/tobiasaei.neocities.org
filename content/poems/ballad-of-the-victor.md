@@ -1,7 +1,7 @@
 ---
 title: "Ballad of the victor"
 datetime: 2026-10-04
-tags: [heritage, family]
+tags: [ballad, narrative, greed, sister, power]
 ---
 
 there was a boy who left his land

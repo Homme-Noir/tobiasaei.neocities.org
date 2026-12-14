@@ -1,7 +1,7 @@
 ---
 title: "Ramblings of a boy"
 datetime: Forgotten
-tags: [love, self]
+tags: [life, love, pain, joy]
 ---
 
 What is life without love and suffering,

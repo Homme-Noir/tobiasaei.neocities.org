@@ -2,7 +2,7 @@
 title: "love"
 datetime: Forgotten
 isIndex: false
-tags: [love]
+tags: [love, heart]
 ---
 
 - I've been crushed before.. got over it when I saw her again after a long while. So yeah all's good

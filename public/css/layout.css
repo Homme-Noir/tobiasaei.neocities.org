@@ -23,7 +23,14 @@
 	max-width: none;
 }
 
-/* Pages without their own width (music, writings and journal set theirs). */
+/* Music, writings and journal set their own widths in css/pages/; centre them. */
+.music-layout,
+.writings-layout,
+.journal-layout {
+	margin-inline: auto;
+}
+
+/* Pages without their own width. */
 .projects-layout,
 .random-layout,
 .photography-layout {

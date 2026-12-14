@@ -1,7 +1,7 @@
 ---
 title: "Untitled 7"
 datetime: 2026-07-24
-tags: [self, solitude]
+tags: [silence, lonely, identity]
 ---
 
 I want to be seen and heard

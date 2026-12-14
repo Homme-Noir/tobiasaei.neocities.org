@@ -1,7 +1,7 @@
 ---
 title: "phone call"
 datetime: 2026-10-07
-tags: [family]
+tags: [farewell, silence]
 ---
 
 humming engine pulling away

@@ -52,6 +52,12 @@ jobs:
             python scripts/fetch_neocities_site_stats.py
           fi
 
+      # cliamp radio catalogue for the floating player (browser CSP blocks fetching it live).
+      # --soft: if radio.cliamp.stream is down, deploy anyway; the player falls back to its
+      # built-in live channels. The file is not committed, so every deploy must build it.
+      - name: Snapshot cliamp radio channels
+        run: python scripts/sync_cliamp_radio.py --soft
+
       - name: Check site files and scripts
         run: |
           python scripts/check_site.py

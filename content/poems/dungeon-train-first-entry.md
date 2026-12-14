@@ -3,7 +3,7 @@ title: "First Entry"
 datetime: 2026-10-13
 series: Dungeon Train
 part: 1
-tags: [game worlds, self]
+tags: [running, change, heart, lost, journey]
 ---
 
 1

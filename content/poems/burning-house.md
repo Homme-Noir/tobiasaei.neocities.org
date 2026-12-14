@@ -1,7 +1,7 @@
 ---
 title: "Burning house"
 datetime: Forgotten
-tags: [mind]
+tags: [house, fire, metaphor, death]
 ---
 
 The temperature keeps rising higher and higher,

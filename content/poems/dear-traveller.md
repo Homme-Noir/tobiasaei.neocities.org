@@ -1,7 +1,7 @@
 ---
 title: "Dear traveller"
 datetime: Forgotten
-tags: [fantasy]
+tags: [journey, farewell, travel, hope]
 ---
 
 [Not my poem]

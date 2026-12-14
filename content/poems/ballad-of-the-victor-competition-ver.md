@@ -1,7 +1,7 @@
 ---
 title: "Ballad of the victor (competition ver)"
 datetime: 2026-10-04
-tags: [heritage, family]
+tags: [ballad, greed, sister, power]
 ---
 
 He worked his youth for a first-class grade  

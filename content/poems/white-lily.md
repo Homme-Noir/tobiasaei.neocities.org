@@ -1,7 +1,7 @@
 ---
 title: "White lily"
 datetime: Forgotten
-tags: [violence]
+tags: [rape, woman, narrative, pain, flower]
 ---
 
 In the spring, in a town nearly forgotten,  

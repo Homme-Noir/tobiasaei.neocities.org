@@ -1,7 +1,7 @@
 ---
 title: "A blooming ghost flower"
 datetime: Forgotten
-tags: [violence, love]
+tags: [murder, death, love, red, flower]
 ---
 
 The pungent smell of blood spreads,

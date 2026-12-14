@@ -1,7 +1,7 @@
 ---
 title: "My motherland"
 datetime: Forgotten
-tags: [heritage]
+tags: [africa, poverty, despair, culture]
 ---
 
 My motherland, the land of wasted talents,

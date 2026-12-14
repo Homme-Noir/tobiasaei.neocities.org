@@ -2,7 +2,7 @@
 title: "money"
 datetime: Forgotten
 isIndex: false
-tags: [money]
+tags: [money, success]
 ---
 
 - I wanna be wealthy not rich

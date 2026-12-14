@@ -1,7 +1,7 @@
 ---
 title: "Inquisitive mage"
 datetime: Forgotten
-tags: [fantasy, solitude]
+tags: [magic, truth, freedom, time]
 ---
 
 30 years a Wizard,

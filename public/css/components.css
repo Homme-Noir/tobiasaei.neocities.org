@@ -13,6 +13,14 @@
 	right: 1.2rem;
 	bottom: 1.2rem;
 	z-index: 40;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.5rem;
+	font-family: var(--font-mono);
+}
+
+.lofi-bar {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.6rem;
@@ -24,7 +32,8 @@
 	backdrop-filter: blur(14px);
 }
 
-.lofi-toggle {
+.lofi-toggle,
+.lofi-channel {
 	border: 1px solid rgba(var(--color-6-rgb), 0.55);
 	border-radius: 999px;
 	padding: 0.5rem 0.75rem;
@@ -36,8 +45,20 @@
 	transition: filter 0.2s ease;
 }
 
-.lofi-toggle:hover {
-	filter: brightness(1.08);
+.lofi-channel {
+	max-width: 13rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	border-color: var(--panel-border);
+	background: var(--color-1);
+	color: var(--ink);
+	font-size: 0.72rem;
+}
+
+.lofi-toggle:hover,
+.lofi-channel:hover {
+	filter: brightness(1.1);
 }
 
 .lofi-toggle.is-playing {
@@ -51,16 +72,131 @@
 	accent-color: var(--accent-hot);
 }
 
-.lofi-station {
-	max-width: 170px;
+/* Channel panel: cliamp's radio view, as a terminal pane. */
+.lofi-panel {
+	width: min(22rem, calc(100vw - 1.5rem));
+	max-height: min(70vh, 32rem);
+	overflow: auto;
+	padding: 0.75rem 0.85rem;
 	border: 1px solid var(--panel-border);
-	border-radius: 999px;
-	padding: 0.45rem 0.6rem;
-	font-family: var(--font-mono);
-	font-size: 0.72rem;
-	color: var(--ink);
+	border-radius: 8px;
 	background: var(--color-1);
-	accent-color: var(--accent-hot);
+	box-shadow: 0 16px 40px rgba(var(--color-1-rgb), 0.6);
+	color: var(--ink);
+	font-size: 0.78rem;
+}
+
+.lofi-panel[hidden] {
+	display: none;
+}
+
+.lofi-panel-head {
+	margin: 0 0 0.4rem;
+	color: var(--color-8);
+	letter-spacing: 0.04em;
+}
+
+.lofi-channels {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.lofi-channel-row {
+	display: grid;
+	grid-template-columns: 1.1rem 1fr auto;
+	width: 100%;
+	padding: 0.22rem 0.3rem;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: var(--ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.lofi-channel-row:hover,
+.lofi-channel-row:focus-visible {
+	background: var(--color-2);
+	outline: none;
+}
+
+.lofi-channel-row.is-active {
+	color: var(--color-9);
+	background: rgba(var(--color-6-rgb), 0.16);
+}
+
+.lofi-caret {
+	color: var(--color-5);
+}
+
+.lofi-row-kind {
+	color: var(--color-8);
+	font-size: 0.7rem;
+}
+
+.lofi-now {
+	display: grid;
+	gap: 0.15rem;
+	margin-top: 0.7rem;
+	padding-top: 0.6rem;
+	border-top: 1px dashed var(--color-3);
+}
+
+.lofi-now-title {
+	color: var(--color-9);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lofi-now-meta,
+.lofi-foot,
+.lofi-time {
+	color: var(--color-8);
+	font-size: 0.7rem;
+}
+
+.lofi-transport {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-top: 0.5rem;
+}
+
+.lofi-transport[hidden] {
+	display: none;
+}
+
+.lofi-ctl {
+	padding: 0.2rem 0.45rem;
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	background: var(--color-2);
+	color: var(--ink);
+	font: inherit;
+	font-size: 0.72rem;
+	cursor: pointer;
+}
+
+.lofi-ctl.is-on {
+	border-color: var(--color-5);
+	color: var(--color-5);
+}
+
+.lofi-seek {
+	flex: 1;
+	min-width: 3rem;
+	accent-color: var(--color-5);
+}
+
+.lofi-time {
+	white-space: nowrap;
+}
+
+.lofi-foot {
+	margin: 0.6rem 0 0;
 }
 
 /* ============================================================
@@ -611,6 +747,10 @@ mark.hit {
 	.lofi-player {
 		right: 0.75rem;
 		left: 0.75rem;
+	}
+
+	.lofi-bar {
+		width: 100%;
 		justify-content: space-between;
 	}
 
@@ -618,8 +758,8 @@ mark.hit {
 		width: 74px;
 	}
 
-	.lofi-station {
-		max-width: 120px;
+	.lofi-channel {
+		max-width: 9rem;
 	}
 
 	.scroll-to-top {
@@ -629,7 +769,8 @@ mark.hit {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.lofi-toggle {
+	.lofi-toggle,
+	.lofi-channel {
 		transition: none;
 	}
 }

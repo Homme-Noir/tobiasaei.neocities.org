@@ -1,7 +1,7 @@
 ---
 title: "Euphoria"
 datetime: Forgotten
-tags: [mind]
+tags: [crazy, pain, life, hope]
 ---
 
 I wanna lose my mind,

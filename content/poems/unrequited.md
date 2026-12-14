@@ -1,7 +1,7 @@
 ---
 title: "Unrequited"
 datetime: Forgotten
-tags: [heartbreak, music]
+tags: [love, heart, passion]
 ---
 
 [SOLOMON](https://youtu.be/BIFQvc0AYsY?si=6HvBiGRniyyvJWQ4)

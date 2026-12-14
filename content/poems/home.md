@@ -1,7 +1,7 @@
 ---
 title: "Home"
 datetime: Forgotten
-tags: [love]
+tags: [home, love, friend, star]
 ---
 
 People often say home is where the heart lies,

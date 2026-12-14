@@ -5,8 +5,9 @@
     "datetime": "2026-12-01",
     "isIndex": false,
     "tags": [
+      "sister",
       "family",
-      "self"
+      "change"
     ]
   },
   {
@@ -15,7 +16,8 @@
     "datetime": "2026-11-30",
     "isIndex": false,
     "tags": [
-      "dreams",
+      "dream",
+      "kiss",
       "love"
     ]
   },
@@ -25,8 +27,8 @@
     "datetime": "2026-09-26",
     "isIndex": false,
     "tags": [
-      "self",
-      "friendship"
+      "hope",
+      "friend"
     ]
   },
   {
@@ -35,9 +37,9 @@
     "datetime": "2026-09-18",
     "isIndex": false,
     "tags": [
-      "friendship",
-      "love",
-      "self"
+      "identity",
+      "girl",
+      "friend"
     ]
   },
   {
@@ -46,7 +48,8 @@
     "datetime": "2026-08-30",
     "isIndex": false,
     "tags": [
-      "mind"
+      "life",
+      "hope"
     ]
   },
   {
@@ -55,8 +58,9 @@
     "datetime": "2026-06-23",
     "isIndex": false,
     "tags": [
-      "family",
-      "love"
+      "father",
+      "love",
+      "honesty"
     ]
   },
   {
@@ -65,8 +69,10 @@
     "datetime": "2026-06-21",
     "isIndex": false,
     "tags": [
-      "mind",
-      "family"
+      "depression",
+      "family",
+      "honesty",
+      "father"
     ]
   },
   {
@@ -75,8 +81,9 @@
     "datetime": "2026-06-14",
     "isIndex": false,
     "tags": [
-      "family",
-      "mind"
+      "sick",
+      "sister",
+      "change"
     ]
   },
   {
@@ -85,8 +92,10 @@
     "datetime": "2026-06-09",
     "isIndex": false,
     "tags": [
+      "mom",
       "family",
-      "mind"
+      "anger",
+      "father"
     ]
   },
   {
@@ -95,8 +104,8 @@
     "datetime": "2026-06-07",
     "isIndex": false,
     "tags": [
-      "body",
-      "self"
+      "hair",
+      "identity"
     ]
   },
   {
@@ -105,7 +114,8 @@
     "datetime": "2026-06-03",
     "isIndex": false,
     "tags": [
-      "body"
+      "lust",
+      "honesty"
     ]
   },
   {
@@ -114,7 +124,8 @@
     "datetime": "2026-05-20",
     "isIndex": false,
     "tags": [
-      "friendship"
+      "friend",
+      "sympathy"
     ]
   },
   {
@@ -123,7 +134,8 @@
     "datetime": "2026-04-28",
     "isIndex": false,
     "tags": [
-      "mind"
+      "home",
+      "isolation"
     ]
   },
   {
@@ -132,7 +144,8 @@
     "datetime": "2026-04-24",
     "isIndex": false,
     "tags": [
-      "mind",
+      "future",
+      "hope",
       "music"
     ]
   },
@@ -143,7 +156,8 @@
     "isIndex": false,
     "tags": [
       "love",
-      "writing"
+      "poetry",
+      "memory"
     ]
   },
   {
@@ -153,7 +167,8 @@
     "isIndex": false,
     "tags": [
       "love",
-      "self"
+      "romance",
+      "trust"
     ]
   },
   {
@@ -162,7 +177,8 @@
     "datetime": "2024-09-30",
     "isIndex": false,
     "tags": [
-      "self"
+      "change",
+      "sorry"
     ]
   },
   {
@@ -171,7 +187,8 @@
     "datetime": "2024-09-14",
     "isIndex": false,
     "tags": [
-      "love"
+      "smile",
+      "happy"
     ]
   },
   {
@@ -180,8 +197,8 @@
     "datetime": "2024-09-09",
     "isIndex": false,
     "tags": [
-      "writing",
-      "friendship"
+      "friend",
+      "memory"
     ]
   },
   {
@@ -192,7 +209,7 @@
     "tags": [
       "school",
       "music",
-      "mind"
+      "education"
     ]
   },
   {
@@ -201,7 +218,7 @@
     "datetime": "Forgotten",
     "isIndex": false,
     "tags": [
-      "self"
+      "beauty"
     ]
   },
   {
@@ -210,8 +227,9 @@
     "datetime": "Forgotten",
     "isIndex": false,
     "tags": [
-      "self",
-      "mind"
+      "life",
+      "identity",
+      "dream"
     ]
   },
   {
@@ -220,7 +238,8 @@
     "datetime": "Forgotten",
     "isIndex": false,
     "tags": [
-      "self"
+      "life",
+      "success"
     ]
   },
   {
@@ -229,7 +248,8 @@
     "datetime": "Forgotten",
     "isIndex": false,
     "tags": [
-      "love"
+      "love",
+      "heart"
     ]
   },
   {
@@ -238,7 +258,8 @@
     "datetime": "Forgotten",
     "isIndex": false,
     "tags": [
-      "money"
+      "money",
+      "success"
     ]
   },
   {
@@ -247,7 +268,8 @@
     "datetime": "Forgotten",
     "isIndex": false,
     "tags": [
-      "self"
+      "identity",
+      "change"
     ]
   },
   {
@@ -256,7 +278,8 @@
     "datetime": "Forgotten",
     "isIndex": false,
     "tags": [
-      "self"
+      "truth",
+      "life"
     ]
   },
   {
@@ -265,8 +288,9 @@
     "datetime": "Forgotten",
     "isIndex": true,
     "tags": [
-      "friendship",
-      "self"
+      "friend",
+      "thanks",
+      "memory"
     ]
   }
 ]

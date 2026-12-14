@@ -1,7 +1,7 @@
 ---
 title: "Untitled 6"
 datetime: 2026-09-09
-tags: [nature, self]
+tags: [world, beautiful, nature, life]
 ---
 
 Sometimes I go outside and the world looks beautiful

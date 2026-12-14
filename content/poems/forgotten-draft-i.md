@@ -1,7 +1,7 @@
 ---
 title: "Forgotten draft I"
 datetime: Forgotten
-tags: [heartbreak]
+tags: [love, friend, loss]
 ---
 
 I fell in love,

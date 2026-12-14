@@ -1,7 +1,7 @@
 ---
 title: "No longer Human"
 datetime: 2026-04-12
-tags: [self]
+tags: [identity, life, memory, lost]
 ---
 
 I've lived my life not knowing how to live like a human

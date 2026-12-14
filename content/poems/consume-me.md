@@ -1,7 +1,7 @@
 ---
 title: "Consume me"
 datetime: Forgotten
-tags: [love]
+tags: [love, passion, heart]
 ---
 
 **My Love**  

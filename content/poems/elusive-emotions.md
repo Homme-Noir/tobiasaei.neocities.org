@@ -1,7 +1,7 @@
 ---
 title: "Elusive Emotions"
 datetime: Forgotten
-tags: [mind]
+tags: [heart, pain, life]
 ---
 
 Elusive,

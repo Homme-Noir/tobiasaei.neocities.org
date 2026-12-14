@@ -1,7 +1,7 @@
 ---
 title: "Ego death"
 datetime: Forgotten
-tags: [self]
+tags: [identity, death]
 ---
 
 Prompt: Death of the self

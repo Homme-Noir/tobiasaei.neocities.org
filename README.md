@@ -10,7 +10,7 @@ Static personal site (HTML, CSS, JS). Deploys to Neocities via GitHub Actions.
   - **`js/utils.js`** — Shared helpers: `el()` DOM builder, `fetchJSON`, dates, tabs with arrow-key support, and a small Markdown renderer that builds DOM nodes (never `innerHTML`).
   - **`js/lastfm.js`** — Last.fm client for the music page (JSONP, short browser cache, one request in flight per call).
   - **`js/filters.js`** — The filter bar used by writings and journal (chips with counts, URL state, phone drawer).
-  - **`js/site.js`** — Shared page setup and animations. **`js/lofi-player.js`** — the floating radio player and its station list ([cliamp radio](https://github.com/bjarneo/cliamp/blob/main/docs/radio.md) channels from radio.cliamp.stream). **`js/spectrum-visualizer.js`** — the music page analyser.
+  - **`js/site.js`** — Shared page setup and animations. **`js/lofi-player.js`** — the floating radio player, modelled on [cliamp's radio view](https://github.com/bjarneo/cliamp/blob/main/docs/radio.md): channels with a song library play as playlists (seek, ⏮/⏭, shuffle, `<`/`>` keys, next song starts on its own), the rest as live streams. It reads `data/cliamp-radio.json`, which `scripts/sync_cliamp_radio.py` builds from radio.cliamp.stream at each deploy (not committed); without it the player uses its built-in live channels. **`js/spectrum-visualizer.js`** — the music page analyser.
   - Every page loads its scripts with `defer`, shared scripts first, page script last.
   - **`js/pages/`** — One script per data-driven page.
   - **`data/`** — JSON data consumed by the pages.

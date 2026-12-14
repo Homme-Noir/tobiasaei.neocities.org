@@ -1,7 +1,7 @@
 ---
 title: "My silent fortress"
 datetime: Forgotten
-tags: [solitude, mind]
+tags: [isolation, star, home, solitude]
 ---
 
 **It's empty.**  

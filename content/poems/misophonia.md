@@ -1,7 +1,7 @@
 ---
 title: "Misophonia"
 datetime: Forgotten
-tags: [mind]
+tags: [anger, hate, pain]
 ---
 
 Oh! That detestable sound!

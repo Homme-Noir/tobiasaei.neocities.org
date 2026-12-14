@@ -1,7 +1,7 @@
 ---
 title: "Defyer's tale"
 datetime: Forgotten
-tags: [fantasy]
+tags: [fate, destiny, freedom, journey]
 ---
 
 In a realm where reason falters, emotions reign,
