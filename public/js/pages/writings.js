@@ -141,7 +141,7 @@
             if (p.series) meta.push(el("span", { className: "index-series" }, p.series + " " + p.part));
             meta.push(el("span", null, p.iso ? U.formatDate(p.iso).replace(/^\w+ /, "") : "undated"));
             meta.push(el("span", null, p.lines + " ln"));
-            if (p.tags.length) meta.push(el("span", { className: "index-tags" }, p.tags.map(function (t) { return "#" + t; }).join(" ")));
+            if (p.tags.length) meta.push(el("span", { className: "index-tags" }, p.tags.join(" · ")));
             var snippet = q ? U.matchSnippet(p.content, q) : "";
             var link = el(
               "a",
@@ -266,7 +266,7 @@
   function describe(list, state, filtered) {
     var bits = [];
     if (state.collection) bits.push(state.collection === "standalone" ? "standalone" : state.collection);
-    if (state.topic) bits.push("#" + state.topic);
+    if (state.topic) bits.push("about " + state.topic);
     if (state.year) bits.push(state.year === "undated" ? "undated" : state.month ? "from " + MONTHS[Number(state.month) - 1] + " " + state.year : "from " + state.year);
     var text = "Showing " + list.length + " of " + poems.length + " poems";
     if (bits.length) text += " · " + bits.join(", ");
@@ -298,7 +298,7 @@
     items.forEach(function (p) { p.tags.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; }); });
     return Object.keys(counts)
       .sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); })
-      .map(function (t) { return { value: t, label: "#" + t }; });
+      .map(function (t) { return { value: t, label: t }; });
   }
 
   function tagChips(tags) {
@@ -310,7 +310,7 @@
         "aria-pressed": fstate.topic === t ? "true" : "false",
         title: "Show poems tagged " + t,
         on: { click: function () { filters.set("topic", fstate.topic === t ? "" : t); } },
-      }, "#" + t);
+      }, t);
     }));
   }
 

@@ -195,7 +195,7 @@
                   "aria-pressed": fstate.topic === t ? "true" : "false",
                   title: "Show entries tagged " + t,
                   on: { click: function () { filters.set("topic", fstate.topic === t ? "" : t); } },
-                }, "#" + t);
+                }, t);
               }))
             : null,
         ]),
@@ -264,7 +264,7 @@
     var bits = [];
     if (state.type) bits.push(typeInfo(state.type).label.toLowerCase());
     if (state.year) bits.push(state.year === "undated" ? "undated" : state.month ? MONTHS[Number(state.month) - 1] + " " + state.year : state.year);
-    if (state.topic) bits.push("#" + state.topic);
+    if (state.topic) bits.push("about " + state.topic);
     var text = "Showing " + shown.length + " of " + entries.length + " entries";
     if (bits.length) text += " · " + bits.join(", ");
     if (state.q) text += " · matching “" + state.q + "”";
@@ -326,7 +326,7 @@
             items.forEach(function (e) { e.tags.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; }); });
             return Object.keys(counts)
               .sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); })
-              .map(function (t) { return { value: t, label: "#" + t }; });
+              .map(function (t) { return { value: t, label: t }; });
           },
           test: function (e, v) { return e.tags.indexOf(v) !== -1; },
         },
