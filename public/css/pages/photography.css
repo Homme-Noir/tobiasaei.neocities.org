@@ -1,0 +1,81 @@
+/* ============================================================
+   photography.css — Photography page (.page-photography)
+   ============================================================ */
+.photography-layout {
+	padding: 2.4rem 0 0;
+}
+
+.photography-title {
+	margin: 0;
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: 2.5rem;
+}
+
+.photography-lead,
+.photography-empty,
+.photography-caption {
+	color: var(--accent-warm);
+}
+
+.photography-lead {
+	margin: 0.45rem 0 0;
+}
+
+.photography-gallery-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 0.85rem;
+}
+
+.photography-card {
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid var(--panel-border);
+	border-radius: 0.5rem;
+	background: var(--color-1);
+	transition:
+		border-color 0.2s ease,
+		transform 0.2s ease;
+}
+
+.photography-card:hover {
+	transform: translateY(-2px);
+	border-color: rgba(var(--color-7-rgb), 0.42);
+}
+
+.photography-card img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	background: var(--color-3);
+	transition: transform 0.35s ease;
+}
+
+.photography-card:hover img {
+	transform: scale(1.035);
+}
+
+.photography-caption {
+	margin: 0;
+	padding: 0.7rem;
+	font-size: 0.78rem;
+}
+
+.photography-empty {
+	margin: 0;
+	line-height: 1.7;
+}
+
+.photography-empty code {
+	color: var(--ink);
+}
+
+@media (max-width: 520px) {
+	.photography-gallery-grid {
+		grid-template-columns: 1fr;
+	}
+}
+

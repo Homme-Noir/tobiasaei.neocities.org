@@ -2,18 +2,25 @@
    styles.css — shared entry point for content pages. The start
    page (index.html) and radio page use standalone stylesheets.
 
-   Architecture (each layer is a focused module):
+   Shared layers (every content page):
      1. palette.css    — the nine source colors (--color-1..9)
-     2. base.css       — reset, fonts, semantic tokens, body background
-     3. layout.css     — page shell and responsive layouts
-     4. components.css — lofi player, guestbook, and shared UI
-     5. home.css       — cyberdeck homepage
-     6. music.css      — signal booth music page
+     2. base.css       — reset, fonts, semantic tokens, page head
+     3. layout.css     — page shell
+     4. components.css — console panels, toolbar and chips,
+                         lofi player, guestbook
+
+   Each page then links its own stylesheet after this one:
+     home.html        → css/home.css
+     music.html       → css/pages/music.css
+     writings.html    → css/pages/writings.css
+     journal.html     → css/pages/journal.css
+     projects.html    → css/pages/projects.css
+     random.html,
+     not_found.html   → css/pages/random.css
+     photography.html → css/pages/photography.css
    ============================================================ */
 
 @import url("css/palette.css");
 @import url("css/base.css");
 @import url("css/layout.css");
 @import url("css/components.css");
-@import url("css/home.css");
-@import url("css/music.css");

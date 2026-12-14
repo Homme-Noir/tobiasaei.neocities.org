@@ -1,0 +1,325 @@
+/* ============================================================
+   journal.css — "Inner Monologue" (.page-journal)
+
+   A transmission log: entries grouped by year on a timeline.
+   A date stamp sits on the rail; the card beside it renders the
+   entry's Markdown. Long entries fold until opened.
+   ============================================================ */
+
+.journal-layout {
+	padding: clamp(1.5rem, 4vw, 2.5rem) 0 6rem;
+}
+
+.journal-stream {
+	max-width: 900px;
+	margin: 0 auto;
+}
+
+.journal-count {
+	margin: -0.3rem 0 1.4rem;
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	letter-spacing: 0.06em;
+	color: var(--accent-warm);
+}
+
+.journal-empty {
+	color: var(--accent-warm);
+	font-size: 0.85rem;
+}
+
+/* ---- Year groups ---- */
+.journal-year {
+	position: relative;
+	margin-bottom: 1.6rem;
+}
+
+.year-marker {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	display: flex;
+	align-items: baseline;
+	gap: 0.7rem;
+	margin: 0 0 1rem;
+	padding: 0.55rem 0;
+	background: linear-gradient(var(--color-1) 70%, transparent);
+	font-family: var(--font-display);
+	font-size: 1.35rem;
+	font-weight: 600;
+	color: var(--color-8);
+}
+
+.year-marker span {
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	font-weight: 400;
+	color: rgba(var(--color-8-rgb), 0.7);
+}
+
+.year-marker span::after {
+	content: " logged";
+}
+
+/* ---- Entry row: stamp on the rail, card beside it ---- */
+.journal-entry {
+	position: relative;
+	display: grid;
+	grid-template-columns: 4.6rem minmax(0, 1fr);
+	gap: 1.1rem;
+	margin-bottom: 1.1rem;
+	scroll-margin-top: 3.5rem;
+}
+
+/* timeline rail */
+.journal-entry::before {
+	content: "";
+	position: absolute;
+	left: 2.3rem;
+	top: 4.8rem;
+	bottom: -1.1rem;
+	width: 1px;
+	background: linear-gradient(var(--panel-border), rgba(var(--color-3-rgb), 0.2));
+}
+
+.journal-year .journal-entry:last-child::before {
+	display: none;
+}
+
+.entry-stamp {
+	position: sticky;
+	top: 3.4rem;
+	align-self: start;
+	display: grid;
+	justify-items: center;
+	gap: 0.05rem;
+	padding: 0.55rem 0.2rem 0.5rem;
+	border: 1px solid rgba(var(--color-6-rgb), 0.55);
+	border-radius: 0.6rem;
+	background: var(--color-1);
+	box-shadow: 0 0 16px rgba(var(--color-6-rgb), 0.12);
+	text-align: center;
+}
+
+.stamp-day {
+	font-family: var(--font-display);
+	font-size: 1.55rem;
+	font-weight: 600;
+	line-height: 1;
+	color: var(--ink);
+}
+
+.stamp-month {
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--accent-hot);
+}
+
+.stamp-weekday {
+	font-family: var(--font-mono);
+	font-size: 0.58rem;
+	color: rgba(var(--color-8-rgb), 0.7);
+}
+
+.entry-stamp.is-undated {
+	border-color: var(--panel-border);
+	box-shadow: none;
+}
+
+.entry-stamp.is-undated .stamp-day {
+	color: rgba(var(--color-9-rgb), 0.6);
+}
+
+.entry-stamp.is-undated .stamp-month {
+	font-size: 0.55rem;
+	letter-spacing: 0.06em;
+}
+
+/* ---- Card ---- */
+.entry-card {
+	min-width: 0;
+	padding: 1.05rem clamp(1rem, 3vw, 1.6rem) 1.1rem;
+	border: 1px solid var(--panel-border);
+	border-left: 2px solid rgba(var(--color-6-rgb), 0.55);
+	border-radius: 0 0.9rem 0.9rem 0;
+	background: var(--color-2);
+	box-shadow: 0 12px 32px rgba(var(--color-1-rgb), 0.22);
+	transition: border-color 0.2s ease;
+}
+
+.journal-entry:hover .entry-card,
+.journal-entry:target .entry-card {
+	border-left-color: var(--color-8);
+}
+
+.journal-entry.is-index .entry-card {
+	border-left-color: rgba(var(--color-5-rgb), 0.7);
+}
+
+.entry-head {
+	margin-bottom: 0.75rem;
+}
+
+.entry-title {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin: 0;
+	font-family: var(--font-ui);
+	font-size: 1.05rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--color-8);
+}
+
+.entry-permalink {
+	font-family: var(--font-mono);
+	font-size: 0.8rem;
+	font-weight: 400;
+	color: rgba(var(--color-8-rgb), 0.45);
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.journal-entry:hover .entry-permalink,
+.entry-permalink:focus-visible {
+	opacity: 1;
+}
+
+.entry-meta {
+	margin: 0.25rem 0 0;
+	font-family: var(--font-mono);
+	font-size: 0.64rem;
+	letter-spacing: 0.05em;
+	color: rgba(var(--color-8-rgb), 0.8);
+}
+
+/* ---- Rendered Markdown ---- */
+.md {
+	max-width: 68ch;
+	font-family: var(--font-mono);
+	font-size: 0.92rem;
+	line-height: 1.8;
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+
+.md > :first-child {
+	margin-top: 0;
+}
+
+.md p {
+	margin: 0 0 0.9em;
+}
+
+.md .md-heading {
+	margin: 1.3em 0 0.4em;
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	font-weight: 400;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--accent-hot);
+}
+
+.md .md-list {
+	margin: 0 0 0.9em;
+	padding-left: 1.2rem;
+}
+
+.md .md-list li {
+	margin-bottom: 0.55em;
+	padding-left: 0.2rem;
+}
+
+.md ul.md-list li::marker {
+	content: "› ";
+	color: var(--color-6);
+}
+
+.md .md-quote {
+	margin: 0 0 0.9em;
+	padding: 0.2rem 0 0.2rem 0.9rem;
+	border-left: 2px solid var(--color-5);
+	color: rgba(var(--color-9-rgb), 0.92);
+	font-style: italic;
+}
+
+.md a {
+	color: var(--color-8);
+}
+
+.md code {
+	padding: 0 0.25em;
+	border-radius: 3px;
+	background: var(--color-1);
+}
+
+/* ---- Folding long entries ---- */
+.entry-body.is-folded {
+	max-height: 15.5rem;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(#000 60%, transparent);
+	mask-image: linear-gradient(#000 60%, transparent);
+}
+
+.entry-toggle {
+	margin-top: 0.35rem;
+	padding: 0.35rem 0.7rem;
+	border: 1px solid var(--panel-border);
+	border-radius: 999px;
+	background: var(--color-1);
+	color: var(--accent-warm);
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	letter-spacing: 0.06em;
+	cursor: pointer;
+}
+
+.entry-toggle:hover {
+	border-color: var(--color-6);
+	color: var(--ink);
+}
+
+/* ---- Small screens: stamp sits above the card as a strip ---- */
+@media (max-width: 620px) {
+	.journal-entry {
+		grid-template-columns: 1fr;
+		gap: 0.4rem;
+	}
+
+	.journal-entry::before {
+		display: none;
+	}
+
+	.entry-stamp {
+		position: static;
+		display: flex;
+		justify-self: start;
+		align-items: baseline;
+		gap: 0.45rem;
+		padding: 0.3rem 0.65rem;
+	}
+
+	.stamp-day {
+		font-size: 1rem;
+	}
+
+	.entry-card {
+		border-radius: 0.6rem;
+	}
+
+	.entry-permalink {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.entry-card,
+	.entry-permalink {
+		transition: none;
+	}
+}

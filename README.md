@@ -5,14 +5,12 @@ Static personal site (HTML, CSS, JS). Deploys to Neocities via GitHub Actions.
 ## Structure
 
 - **`public/`** — All files that get deployed to Neocities.
-  - **`css/palette.css`** — The site's nine colors; the styles use these directly, including for transparent tints.
-  - **`styles.css`** — Shared styles: fonts, layout, page components, and responsive behavior.
-  - **`css/home.css`** — Home dashboard styles.
-  - **`css/intro.css`** and **`css/radio-player.css`** — Styles used only by their standalone pages.
-  - **`js/site.js`** — Shared page initialization and animations.
-  - **`js/lofi-player.js`** — Shared floating radio player.
-  - **`js/utils.js`** — HTML/date helpers shared by the journal, writings, and music pages.
-  - **`js/pages/`** — Behavior for pages that load or update data; simple static pages need no page script.
+  - **`styles.css`** — Shared entry point: imports `css/palette.css` (the nine colors), `css/base.css` (fonts, tokens, page head), `css/layout.css` (page shell) and `css/components.css` (console panels, toolbar chips, search boxes, lofi player, guestbook).
+  - **`css/pages/<page>.css`** — Each content page links its own stylesheet after `styles.css` (music, writings, journal, projects, random and the 404 page, photography). `css/home.css`, `css/intro.css` and `css/radio-player.css` belong to the home, start and radio pages.
+  - **`js/utils.js`** — Shared helpers: `el()` DOM builder, `fetchJSON`, dates, tabs with arrow-key support, and a small Markdown renderer that builds DOM nodes (never `innerHTML`).
+  - **`js/lastfm.js`** — Last.fm client for the music page (JSONP, short browser cache, one request in flight per call).
+  - **`js/site.js`** — Shared page setup and animations. **`js/lofi-player.js`** — the floating radio player. **`js/spectrum-visualizer.js`** — the music page analyser.
+  - **`js/pages/`** — One script per data-driven page.
   - **`data/`** — JSON data consumed by the pages.
 - **`content/poems/`** and **`content/journal/`** — Markdown sources for the writings and journal pages (see [Poems and journal](#poems-and-journal)).
 - **`.github/workflows/neocities.yml`** — Rebuilds the poems and journal JSON, refreshes the visitor snapshot and deploys `public/` to Neocities on every push to `main` (and daily; the daily run only deploys when the visitor count changed).
@@ -140,10 +138,12 @@ Entry text goes here.
 | `title` | yes | Must be unique within its folder. Wrap it in quotes if it starts with a quote or looks like a number or date (`title: "2026-12-07"`). |
 | `datetime` | no | `YYYY-MM-DD`. Leave it out (or write `Forgotten`) when the date is unknown. |
 | `isIndex` | no | Journal only. `true` puts the entry under the journal’s index filter. Defaults to `false`. |
+| `series` | no | Poems only. Poems with the same series name get their own tab on the writings page (for example `Dungeon Train`). |
+| `part` | no | Poems only, needs `series`. Whole number giving the poem’s place in its series (1, 2, 3…), unique within the series. |
 
 The body must not be empty. It is shown as plain text with its line breaks kept. Obsidian links such as `[[beauty]]` or `[[beauty|my notes on beauty]]` appear as plain words; embeds (`![[...]]`) are not supported and the build prints a warning for them.
 
-Poems are listed newest first, then undated poems alphabetically. The journal page sorts by date itself.
+Poems are listed newest first (or A to Z), then undated poems; a series tab lists its poems in `part` order. Each poem has a shareable link such as `writings.html#empty-expanse`, made from its title. Journal entries are grouped by year, render their Markdown (headings, lists, quotes, links), fold when long, and link the same way (`journal.html#2026-12-01`). A leading `## Notes` heading from Obsidian daily notes is hidden.
 
 ### Generating the JSON
 
@@ -158,5 +158,5 @@ You don’t have to run it before pushing: the deploy workflow builds the JSON i
 
 Generated outputs:
 
-- `public/data/vault-poems.json` — entries with `title`, `content`, `datetime`
+- `public/data/vault-poems.json` — entries with `title`, `content`, `datetime`, and `series`/`part` when set
 - `public/data/vault-journal.json` — entries with `title`, `content`, `datetime`, `isIndex`

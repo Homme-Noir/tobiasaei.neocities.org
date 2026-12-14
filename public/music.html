@@ -9,6 +9,7 @@
     />
     <title>Dreamless_Boy | Music</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="css/pages/music.css" />
   </head>
   <body class="page-music">
     <div id="container">
@@ -28,19 +29,29 @@
             </p>
           </header>
 
-          <section class="music-hero" aria-label="Now playing">
-            <h2 class="music-hero-label">◉ Live Input · Scrobble Feed</h2>
-            <div id="last-played-content">
-              <p class="music-loading">Tuning the receiver…</p>
+          <section class="console-panel music-now" aria-labelledby="now-label">
+            <h2 class="panel-label panel-label--rule" id="now-label">
+              <span>◉ Live input · scrobble feed</span>
+            </h2>
+            <div id="now-playing" aria-live="polite">
+              <p class="music-status">Tuning the receiver…</p>
             </div>
+          </section>
+
+          <section class="console-panel music-weekly" aria-labelledby="weekly-label">
+            <h2 class="panel-label" id="weekly-label">
+              <span>▮ Weekly transmissions</span>
+              <span id="weekly-meta">last 7 days</span>
+            </h2>
+            <ol id="weekly-tracks" class="weekly-list">
+              <li class="weekly-message">Loading this week’s chart…</li>
+            </ol>
           </section>
 
           <section class="music-analyzer" aria-label="Live radio spectrum">
             <div class="music-analyzer-head">
-              <span class="music-analyzer-title">▤ Signal Analyzer</span>
-              <span class="music-analyzer-sub"
-                >live FFT · lo-fi receiver feed</span
-              >
+              <span class="music-analyzer-title">▤ Signal analyzer</span>
+              <span class="music-analyzer-sub">live FFT · lo-fi receiver feed · press play radio</span>
             </div>
             <canvas
               id="spectrum-canvas"
@@ -50,43 +61,32 @@
             ></canvas>
           </section>
 
-          <section class="music-recs" aria-label="Weekly top tracks">
-            <h2 class="music-recs-title">▮ Weekly Transmissions</h2>
-            <ul
-              id="weekly-top-tracks"
-              class="music-track-list music-track-grid"
-            >
-              <li class="music-track-tile">
-                <span class="music-track-name">Loading weekly tracks…</span>
-              </li>
-            </ul>
-          </section>
-
-          <section class="music-curated" aria-label="Curated playlists">
-            <h2 class="music-recs-title">♢ Curated Tapes</h2>
-            <div class="music-curated-controls">
-              <p
-                id="spotify-curated-status"
-                class="music-curated-status"
-                aria-live="polite"
-              >
-                Loading synced playlists…
-              </p>
-            </div>
-            <div id="curated-playlists">
-              <article class="curated-item">
-                <h3>Loading curated playlists…</h3>
-                <p>Building picks from your listening profile.</p>
-              </article>
-            </div>
+          <section class="console-panel music-tapes" aria-labelledby="tapes-label">
+            <h2 class="panel-label" id="tapes-label">
+              <span>♢ Curated tapes</span>
+              <span id="tapes-status" aria-live="polite">loading…</span>
+            </h2>
+            <div id="tape-picks" class="tape-picks"></div>
+            <details class="tape-shelf" id="tape-shelf" hidden>
+              <summary>
+                <span>Browse every tape</span>
+                <span id="tape-shelf-count"></span>
+              </summary>
+              <label class="toolbar-search tape-search">
+                <span class="sr-only">Filter tapes</span>
+                <input type="search" id="tape-filter" placeholder="filter tapes" autocomplete="off" />
+              </label>
+              <ul id="tape-list" class="tape-list"></ul>
+            </details>
           </section>
         </main>
       </div>
     </div>
-    <script src="js/lofi-player.js"></script>
-    <script src="js/spectrum-visualizer.js"></script>
-    <script src="js/site.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/pages/music.js"></script>
+    <script src="js/utils.js" defer></script>
+    <script src="js/lofi-player.js" defer></script>
+    <script src="js/spectrum-visualizer.js" defer></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/lastfm.js" defer></script>
+    <script src="js/pages/music.js" defer></script>
   </body>
 </html>

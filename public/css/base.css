@@ -206,43 +206,6 @@ main {
 	}
 }
 
-.vault-text {
-	margin-top: 0.8rem;
-	white-space: pre-wrap;
-	word-break: break-word;
-	font-family: var(--font-mono);
-	font-size: 0.95rem;
-	line-height: 1.75;
-	color: var(--ink);
-}
-
-/* Filter buttons (shared by writings + journal tabs) */
-.writings-filter-btn,
-.journal-filter-btn {
-	border: 1px solid var(--panel-border);
-	border-radius: 999px;
-	background: var(--color-1);
-	color: var(--accent-warm);
-	font-family: var(--font-mono);
-	font-size: 0.72rem;
-	letter-spacing: 0.06em;
-	padding: 0.48rem 0.8rem;
-	cursor: pointer;
-	transition:
-		color 0.18s ease,
-		border-color 0.18s ease,
-		background-color 0.18s ease;
-}
-
-.writings-filter-btn:hover,
-.journal-filter-btn:hover,
-.writings-filter-btn.active,
-.journal-filter-btn.active {
-	border-color: var(--color-6);
-	background: rgba(var(--color-5-rgb), 0.17);
-	color: var(--ink);
-}
-
 /* Scroll-to-top button (injected by site.js) */
 .scroll-to-top {
 	position: fixed;

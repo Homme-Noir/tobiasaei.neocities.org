@@ -10,10 +10,11 @@
   var TAB_SUFFIX = " | Dreamless_Boy";
   var SCROLL_THRESHOLD = 300;
   var STAGGER_GROUPS = [
-    ".music-track-grid .music-track-tile",
+    ".weekly-list > li",
+    ".tape-picks > .tape-card",
     ".projects-grid .projects-card",
-    ".writings-entries > li",
-    ".journal-stream .journal-item",
+    ".writings-index > li",
+    ".journal-timeline .journal-entry",
     ".random-bento .random-tile",
     ".guestbook-entries .guestbook-entry",
     ".deck-directory .deck-card",

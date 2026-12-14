@@ -18,6 +18,10 @@ Rules:
 - `title` is required and must be unique within its folder.
 - `datetime` is optional. It must be YYYY-MM-DD or "Forgotten"; missing means "Forgotten".
 - `isIndex` is journal-only, `true` or `false`, default `false`.
+- `series` is poems-only and optional: poems sharing a series name are grouped
+  together on the writings page. It is written to the JSON only when set.
+- `part` is an optional whole number giving a poem's place in its series
+  (1, 2, 3, ...). It needs `series`, and must be unique within that series.
 - The body must not be empty.
 - Obsidian wiki links ([[Note]] or [[Note|label]]) are written to the JSON as plain text.
 
@@ -51,7 +55,7 @@ WIKI_LINK_RE = re.compile(r"(?<!!)\[\[([^\[\]|#]+)(?:#[^\[\]|]*)?(?:\|([^\[\]]+)
 COLLECTIONS = {
     "poems": {
         "output": "vault-poems.json",
-        "keys": {"title", "datetime"},
+        "keys": {"title", "datetime", "series", "part"},
         "journal": False,
     },
     "journal": {
@@ -148,6 +152,16 @@ def load_entry(path: Path, spec: dict) -> dict:
     }
     if spec["journal"]:
         entry["isIndex"] = parse_bool(fields.get("isIndex"))
+    series = (fields.get("series") or "").strip()
+    if series:
+        entry["series"] = series
+    part = (fields.get("part") or "").strip()
+    if part:
+        if not series:
+            raise EntryError("'part' needs a 'series'")
+        if not part.isdigit() or int(part) < 1:
+            raise EntryError(f"part must be a whole number from 1, got {part!r}")
+        entry["part"] = int(part)
     return entry
 
 
@@ -170,6 +184,7 @@ def build_collection(name: str, spec: dict) -> tuple[list[dict], list[str]]:
         errors.append(f"{folder.relative_to(ROOT)}: no .md files found")
 
     seen: dict[str, Path] = {}
+    parts: dict[tuple[str, int], Path] = {}
     for path in files:
         rel = path.relative_to(ROOT)
         try:
@@ -182,6 +197,12 @@ def build_collection(name: str, spec: dict) -> tuple[list[dict], list[str]]:
             errors.append(f"{rel}: title {entry['title']!r} is already used by {seen[key].relative_to(ROOT)}")
             continue
         seen[key] = path
+        if "part" in entry:
+            slot = (entry["series"].casefold(), entry["part"])
+            if slot in parts:
+                errors.append(f"{rel}: part {entry['part']} of {entry['series']!r} is already used by {parts[slot].relative_to(ROOT)}")
+                continue
+            parts[slot] = path
         entries.append(entry)
 
     entries.sort(key=sort_key)

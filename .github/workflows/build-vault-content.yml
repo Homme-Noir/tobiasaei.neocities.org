@@ -43,12 +43,12 @@ jobs:
           python scripts/build_vault_content.py --check
           python - <<'PY'
           import json, pathlib
-          for name, keys in (("vault-poems", {"title", "content", "datetime"}),
-                             ("vault-journal", {"title", "content", "datetime", "isIndex"})):
+          for name, keys, optional in (("vault-poems", {"title", "content", "datetime"}, {"series", "part"}),
+                                       ("vault-journal", {"title", "content", "datetime", "isIndex"}, set())):
               data = json.loads(pathlib.Path(f"public/data/{name}.json").read_text(encoding="utf-8"))
               assert isinstance(data, list) and data, f"{name}.json is empty"
               for entry in data:
-                  assert set(entry) == keys, f"{name}.json entry {entry.get('title')!r} has keys {sorted(entry)}"
+                  assert keys <= set(entry) <= keys | optional, f"{name}.json entry {entry.get('title')!r} has keys {sorted(entry)}"
               print(f"{name}.json OK ({len(data)} entries)")
           PY
 

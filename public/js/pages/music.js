@@ -1,413 +1,190 @@
+/**
+ * Music page ("Signal Booth").
+ *   - Now playing and the weekly chart come from Last.fm (js/lastfm.js).
+ *   - Curated tapes come from data/spotify-playlists.json, synced by GitHub Actions.
+ *   - The spectrum analyser is js/spectrum-visualizer.js.
+ */
 (function () {
-  var container = document.getElementById("last-played-content");
-  var weeklyContainer = document.getElementById("weekly-top-tracks");
-  var curatedContainer = document.getElementById("curated-playlists");
-  var curatedStatus = document.getElementById("spotify-curated-status");
-  if (!container) return;
-  var lastfmKey;
-  var lastfmUser;
-  var utils = window.TAEUtils;
+  var U = window.TAEUtils;
+  var el = U.el;
+  var nowRoot = document.getElementById("now-playing");
+  var weeklyRoot = document.getElementById("weekly-tracks");
+  if (!nowRoot || !weeklyRoot) return;
 
-  function loadLastfmConfig() {
-    return fetch("data/lastfm-config.json", { cache: "no-store" }).then(
-      function (res) {
-        if (!res.ok) throw new Error("Last.fm config unavailable");
-        return res.json();
-      },
-    );
-  }
-
-  initCuratedPlaylists();
-
-  /* Spectrum "Signal Analyzer" panel (js/spectrum-visualizer.js) */
-  var spectrumCanvas = document.getElementById("spectrum-canvas");
-  if (spectrumCanvas && window.TAE_SPECTRUM) {
-    window.TAE_SPECTRUM.attach(spectrumCanvas);
-  }
-
-  loadLastfmConfig()
-    .then(function (cfg) {
-      lastfmKey = cfg.apiKey;
-      lastfmUser = cfg.user;
-      if (!lastfmKey || !lastfmUser)
-        throw new Error("Last.fm config incomplete");
-      return runLastfmWidgets();
-    })
-    .catch(function () {
-      if (container) {
-        container.innerHTML =
-          '<p class="music-loading">Couldn’t load Last.fm configuration.</p>';
-      }
-      if (weeklyContainer) {
-        renderWeeklyError(
-          "Couldn’t load the Last.fm configuration. Check data/lastfm-config.json.",
-        );
-      }
-    });
-
-  var RECENT_TTL_MS = 60 * 1000; // now-playing changes often
-  var WEEKLY_TTL_MS = 30 * 60 * 1000; // weekly chart barely moves
   var RECENT_REFRESH_MS = 2 * 60 * 1000;
-  var CACHE_PREFIX = "tae-lastfm:";
-  var inFlight = {};
-  var recentTimer = null;
+  var PICK_COUNT = 3;
+  var ROTATION_MS = 3 * 24 * 60 * 60 * 1000; // picks change every 3 days
+  var SPOTIFY_MADE = /\/playlist\/37i9dQZ/; // Spotify's own playlists (same rule as the sync script)
+  var client = null;
 
-  // Short-lived browser cache; storage can be missing or blocked, so every access is guarded.
-  function cacheGet(key, ttl) {
-    try {
-      var raw = window.localStorage.getItem(CACHE_PREFIX + key);
-      if (!raw) return null;
-      var item = JSON.parse(raw);
-      if (!item || Date.now() - item.at > ttl) return null;
-      return item.data;
-    } catch (e) {
-      return null;
+  /* ---------- shared bits ---------- */
+
+  function httpUrl(raw) {
+    var s = String(raw || "").trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+
+  function retryLine(className, message, onRetry) {
+    return el("p", { className: className }, [
+      message + " ",
+      el("button", { type: "button", className: "retry-btn", on: { click: onRetry } }, "Retry"),
+    ]);
+  }
+
+  function trackImage(images) {
+    if (!Array.isArray(images)) return "";
+    for (var i = images.length - 1; i >= 0; i--) {
+      var url = httpUrl(images[i] && images[i]["#text"]);
+      // Last.fm's grey star placeholder isn't worth showing.
+      if (url && url.indexOf("2a96cbd8b46e442fc41c2b86b821562f") === -1) return url;
     }
+    return "";
   }
 
-  function cacheSet(key, data) {
-    try {
-      window.localStorage.setItem(
-        CACHE_PREFIX + key,
-        JSON.stringify({ at: Date.now(), data: data }),
-      );
-    } catch (e) {
-      /* storage full or unavailable: carry on without caching */
-    }
+  function spotifySearch(track, artist) {
+    return "https://open.spotify.com/search/" + encodeURIComponent((track + " " + artist).trim());
   }
 
-  // Cached, de-duplicated Last.fm call: one request per method at a time.
-  function lastfmRequest(key, ttl, params) {
-    var cached = cacheGet(key + "|" + lastfmUser, ttl);
-    if (cached) return Promise.resolve(cached);
-    if (inFlight[key]) return inFlight[key];
-    var endpoint =
-      "https://ws.audioscrobbler.com/2.0/?" +
-      params +
-      "&user=" +
-      encodeURIComponent(lastfmUser) +
-      "&api_key=" +
-      encodeURIComponent(lastfmKey) +
-      "&format=json";
-    inFlight[key] = jsonp(endpoint)
-      .then(function (data) {
-        if (data && data.error) {
-          var err = new Error(data.message || "Last.fm error");
-          err.kind = "api";
-          throw err;
-        }
-        cacheSet(key + "|" + lastfmUser, data);
-        return data;
-      })
-      .finally(function () {
-        delete inFlight[key];
-      });
-    return inFlight[key];
-  }
+  /* ---------- now playing ---------- */
 
-  function describeError(err) {
-    if (err && err.kind === "timeout")
-      return "Last.fm took too long to answer.";
-    if (err && err.kind === "api") return "Last.fm returned an error.";
-    return "Couldn’t reach Last.fm.";
-  }
-
-  function messageWithRetry(target, text, onRetry) {
-    target.textContent = "";
-    var p = document.createElement("p");
-    p.className = "music-loading";
-    p.textContent = text + " ";
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "music-retry";
-    button.textContent = "Retry";
-    button.addEventListener("click", onRetry);
-    p.appendChild(button);
-    target.appendChild(p);
-  }
-
-  function spotifySearchUrl(track, artist) {
-    return (
-      "https://open.spotify.com/search/" +
-      encodeURIComponent((track + " " + artist).trim())
-    );
-  }
-
-  function renderRecent(t) {
-    if (!t || !t.name) {
-      container.innerHTML =
-        '<p class="music-loading">Nothing scrobbled recently. The receiver is quiet.</p>';
+  function renderNow(t) {
+    if (!t) {
+      U.replaceChildren(nowRoot, el("p", { className: "music-status" }, "Nothing scrobbled recently. The receiver is quiet."));
       return;
     }
-    var artist = t.artist && t.artist["#text"] ? t.artist["#text"] : "";
-    var img = getTrackImage(t.image);
-    var url = safeUrl(t.url);
-    var isNowPlaying = !!(t["@attr"] && t["@attr"].nowplaying === "true");
-    var status = isNowPlaying
-      ? "Scrobbling now"
-      : t.date && t.date["#text"]
-        ? t.date["#text"]
-        : "Recently played";
-    var html = '<div class="music-now-card">';
-    if (img)
-      html +=
-        '<a href="' +
-        url +
-        '" target="_blank" rel="noopener"><img src="' +
-        img +
-        '" alt="" width="120" height="120" class="music-now-art"></a>';
-    html +=
-      '<div class="music-now-info"><a href="' +
-      url +
-      '" target="_blank" rel="noopener" class="music-now-track">' +
-      utils.escapeHtml(t.name) +
-      "</a>";
-    if (artist)
-      html +=
-        '<span class="music-now-artist">' + utils.escapeHtml(artist) + "</span>";
-    html +=
-      '<span class="music-now-status">' + utils.escapeHtml(status) + "</span>";
-    html +=
-      '<span class="music-now-links"><a href="' +
-      url +
-      '" target="_blank" rel="noopener">Last.fm</a> · <a href="' +
-      utils.escapeHtml(spotifySearchUrl(t.name, artist)) +
-      '" target="_blank" rel="noopener">Find on Spotify</a></span>';
-    html += "</div></div>";
-    container.innerHTML = html;
+    var artist = (t.artist && (t.artist["#text"] || t.artist.name)) || "";
+    var live = !!(t["@attr"] && t["@attr"].nowplaying === "true");
+    var when = live ? "On air" : (t.date && t.date["#text"]) || "Recently played";
+    var url = httpUrl(t.url) || "https://www.last.fm/user/" + encodeURIComponent(client.user);
+    var art = trackImage(t.image);
+
+    U.replaceChildren(
+      nowRoot,
+      el("div", { className: "now-card" + (live ? " is-live" : "") }, [
+        el("a", { className: "now-artwrap", href: url, target: "_blank", rel: "noopener", "aria-hidden": "true", tabindex: "-1" }, [
+          art
+            ? el("img", { className: "now-art", src: art, alt: "", width: "220", height: "220", loading: "lazy" })
+            : el("span", { className: "now-art now-art--blank" }, "♪"),
+        ]),
+        el("div", { className: "now-info" }, [
+          el("span", { className: "now-status" + (live ? " is-live" : "") }, when),
+          el("a", { className: "now-track", href: url, target: "_blank", rel: "noopener" }, t.name),
+          artist ? el("span", { className: "now-artist" }, artist) : null,
+          live
+            ? el("span", { className: "now-eq", "aria-hidden": "true" }, [el("i"), el("i"), el("i"), el("i"), el("i")])
+            : null,
+          el("span", { className: "now-links" }, [
+            el("a", { href: url, target: "_blank", rel: "noopener" }, "Last.fm"),
+            " · ",
+            el("a", { href: spotifySearch(t.name, artist), target: "_blank", rel: "noopener" }, "Find on Spotify"),
+          ]),
+        ]),
+      ]),
+    );
   }
 
-  function loadRecent() {
-    return fetchRecentTrack()
-      .then(renderRecent)
+  function loadNow() {
+    return client
+      .recentTrack()
+      .then(renderNow)
       .catch(function (err) {
-        messageWithRetry(
-          container,
-          describeError(err) + " Last played is unavailable.",
-          function () {
-            container.innerHTML = '<p class="music-loading">Retrying…</p>';
-            loadRecent();
-          },
+        U.replaceChildren(
+          nowRoot,
+          retryLine("music-status", TAELastfm.describeError(err) + " Last played is unavailable.", function () {
+            U.replaceChildren(nowRoot, el("p", { className: "music-status" }, "Retrying…"));
+            loadNow();
+          }),
         );
-      });
-  }
-
-  function loadWeekly() {
-    return fetchWeeklyTopTracks()
-      .then(renderWeeklyTracks)
-      .catch(function (err) {
-        renderWeeklyError(describeError(err) + " Try again later.");
       });
   }
 
   // Keep "now playing" fresh while the tab is visible, without piling up requests.
-  function scheduleRecentRefresh() {
-    if (recentTimer) return;
-    recentTimer = window.setInterval(function () {
-      if (document.visibilityState === "visible") loadRecent();
+  function keepNowFresh() {
+    window.setInterval(function () {
+      if (document.visibilityState === "visible") loadNow();
     }, RECENT_REFRESH_MS);
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") loadRecent();
+      if (document.visibilityState === "visible") loadNow();
     });
   }
 
-  function runLastfmWidgets() {
-    scheduleRecentRefresh();
-    return Promise.all([loadRecent(), loadWeekly()]);
+  /* ---------- weekly chart ---------- */
+
+  function weeklyMessage(children) {
+    U.replaceChildren(weeklyRoot, el("li", { className: "weekly-message" }, children));
   }
 
-  function renderWeeklyError(detail) {
-    if (!weeklyContainer) return;
-    var item = document.createElement("li");
-    item.className = "music-track-tile music-track-message";
+  // Width set through the CSSOM, not a style attribute, so a strict CSP can't strip it.
+  function bar(fraction) {
+    var fill = el("i");
+    fill.style.width = Math.max(4, Math.round(fraction * 100)) + "%";
+    return fill;
+  }
 
-    var marker = document.createElement("span");
-    marker.className = "music-track-rank";
-    marker.setAttribute("aria-hidden", "true");
-    marker.textContent = "!";
+  function renderWeekly(tracks) {
+    if (!tracks.length) {
+      weeklyMessage("No tracks scrobbled this week. Check back after some listening.");
+      return;
+    }
+    var max = tracks.reduce(function (m, t) {
+      return Math.max(m, Number(t.playcount) || 0);
+    }, 1);
+    U.replaceChildren(
+      weeklyRoot,
+      tracks.map(function (t, i) {
+        var plays = Number(t.playcount) || 0;
+        var artist = (t.artist && t.artist.name) || "Unknown artist";
+        var url = httpUrl(t.url);
+        return el("li", { className: "weekly-row" }, [
+          el("span", { className: "weekly-rank", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
+          el("span", { className: "weekly-text" }, [
+            url
+              ? el("a", { className: "weekly-name", href: url, target: "_blank", rel: "noopener" }, t.name)
+              : el("span", { className: "weekly-name" }, t.name),
+            el("span", { className: "weekly-artist" }, artist),
+          ]),
+          el("span", { className: "weekly-plays" }, plays ? plays + (plays === 1 ? " play" : " plays") : ""),
+          el("span", { className: "weekly-bar", "aria-hidden": "true" }, bar(plays / max)),
+        ]);
+      }),
+    );
+    U.refreshStagger();
+  }
 
-    var message = document.createElement("span");
-    message.className = "music-track-name";
-    message.textContent = "Weekly tracks unavailable.";
-
-    var hint = document.createElement("span");
-    hint.className = "music-track-artist";
-    hint.textContent = detail + " ";
-
-    if (lastfmKey && lastfmUser) {
-      var retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "music-retry";
-      retry.textContent = "Retry";
-      retry.addEventListener("click", function () {
-        weeklyContainer.textContent = "";
-        loadWeekly();
+  function loadWeekly() {
+    return client
+      .weeklyTopTracks(8)
+      .then(renderWeekly)
+      .catch(function (err) {
+        weeklyMessage(
+          retryLine("weekly-retry", TAELastfm.describeError(err) + " The weekly chart is unavailable.", function () {
+            weeklyMessage("Retrying…");
+            loadWeekly();
+          }),
+        );
       });
-      hint.appendChild(retry);
-    }
-
-    item.appendChild(marker);
-    item.appendChild(message);
-    item.appendChild(hint);
-    weeklyContainer.textContent = "";
-    weeklyContainer.appendChild(item);
-    utils.refreshStagger();
   }
 
-  function fetchRecentTrack() {
-    return lastfmRequest(
-      "recent",
-      RECENT_TTL_MS,
-      "method=user.getrecenttracks&limit=1",
-    ).then(function (data) {
-      var tracks = data && data.recenttracks && data.recenttracks.track;
-      if (tracks && !Array.isArray(tracks)) tracks = [tracks];
-      return tracks && tracks[0] ? tracks[0] : null; // null = nothing recent
-    });
-  }
+  /* ---------- curated tapes ---------- */
 
-  function fetchWeeklyTopTracks() {
-    return lastfmRequest(
-      "weekly",
-      WEEKLY_TTL_MS,
-      "method=user.gettoptracks&period=7day&limit=8",
-    ).then(function (data) {
-      if (!data || !data.toptracks || !Array.isArray(data.toptracks.track)) {
-        var err = new Error("Last.fm returned an invalid weekly tracks response");
-        err.kind = "api";
-        throw err;
-      }
-      return data.toptracks.track;
-    });
-  }
-
-  function renderWeeklyTracks(tracks) {
-    if (!weeklyContainer) return;
-    weeklyContainer.textContent = "";
-    var frag = document.createDocumentFragment();
-    var added = 0;
-    for (var i = 0; i < tracks.length; i++) {
-      var track = tracks[i];
-      if (!track || !track.name) continue;
-      added++;
-      var artist =
-        track.artist && track.artist.name
-          ? track.artist.name
-          : "Unknown artist";
-      var plays = track.playcount ? " · " + track.playcount + " plays" : "";
-      var li = document.createElement("li");
-      li.className = "music-track-tile";
-      var nameSpan = document.createElement("span");
-      nameSpan.className = "music-track-name";
-      nameSpan.textContent = track.name;
-      var artistSpan = document.createElement("span");
-      artistSpan.className = "music-track-artist";
-      artistSpan.textContent = artist + plays;
-      li.appendChild(nameSpan);
-      li.appendChild(artistSpan);
-      frag.appendChild(li);
-    }
-    if (!added) {
-      var emptyLi = document.createElement("li");
-      emptyLi.className = "music-track-tile music-track-message";
-      var emptyName = document.createElement("span");
-      emptyName.className = "music-track-name";
-      emptyName.textContent = "No tracks scrobbled this week.";
-      var emptyArtist = document.createElement("span");
-      emptyArtist.className = "music-track-artist";
-      emptyArtist.textContent = "Try again after listening to something.";
-      emptyLi.appendChild(emptyName);
-      emptyLi.appendChild(emptyArtist);
-      frag.appendChild(emptyLi);
-    }
-    weeklyContainer.appendChild(frag);
-    utils.refreshStagger();
-  }
-
-  function safeSpotifyPlaylistUrl(raw) {
+  function validPlaylistUrl(raw) {
     var s = String(raw || "").trim();
     var base = s.split("?")[0].split("#")[0];
-    if (
-      !/^https:\/\/open\.spotify\.com\/playlist\/[a-zA-Z0-9]{8,}$/i.test(base)
-    )
-      return "";
-    return s;
+    return /^https:\/\/open\.spotify\.com\/playlist\/[a-zA-Z0-9]{8,}$/.test(base) ? base : "";
   }
 
-  function renderCuratedPlaylists(playlists) {
-    if (!curatedContainer) return;
-    curatedContainer.textContent = "";
-    if (!playlists || !playlists.length) {
-      var emptyArticle = document.createElement("article");
-      emptyArticle.className = "curated-item";
-      var emptyH3 = document.createElement("h3");
-      emptyH3.textContent = "No eligible playlists found";
-      var emptyP = document.createElement("p");
-      emptyP.textContent =
-        "Only playlists from my library and not made by Spotify are shown.";
-      emptyArticle.appendChild(emptyH3);
-      emptyArticle.appendChild(emptyP);
-      curatedContainer.appendChild(emptyArticle);
-      utils.refreshStagger();
-      return;
-    }
-    var picks = getRotatingPlaylists(playlists);
-    var fragment = document.createDocumentFragment();
-    var added = 0;
-    for (var i = 0; i < picks.length; i++) {
-      var href = safeSpotifyPlaylistUrl(picks[i].url);
-      if (!href) continue;
-      added++;
-      var article = document.createElement("article");
-      article.className = "curated-item";
-      var h3 = document.createElement("h3");
-      var a = document.createElement("a");
-      a.href = href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = picks[i].name;
-      h3.appendChild(a);
-      article.appendChild(h3);
-      if (picks[i].description) {
-        var p = document.createElement("p");
-        p.textContent = picks[i].description;
-        article.appendChild(p);
-      }
-      fragment.appendChild(article);
-    }
-    if (!added) {
-      var invalidArticle = document.createElement("article");
-      invalidArticle.className = "curated-item";
-      var invalidH3 = document.createElement("h3");
-      invalidH3.textContent = "No valid playlist links";
-      var invalidP = document.createElement("p");
-      invalidP.textContent =
-        "Expected open.spotify.com/playlist/… URLs in the synced JSON.";
-      invalidArticle.appendChild(invalidH3);
-      invalidArticle.appendChild(invalidP);
-      curatedContainer.appendChild(invalidArticle);
-      utils.refreshStagger();
-      return;
-    }
-    curatedContainer.appendChild(fragment);
-    utils.refreshStagger();
-  }
-
-  function getRotatingPlaylists(pool) {
-    var cycle = Math.floor(Date.now() / (3 * 24 * 60 * 60 * 1000));
-    var seeded = pool.slice();
-    var seedInput = "cycle:" + cycle + "|count:" + pool.length;
-    for (var i = 0; i < pool.length; i++) {
-      seedInput += "|" + String(pool[i].url || pool[i].name || i);
-    }
-    var rng = createSeededRng(hashString(seedInput));
-    for (var j = seeded.length - 1; j > 0; j--) {
-      var k = Math.floor(rng() * (j + 1));
-      var tmp = seeded[j];
-      seeded[j] = seeded[k];
-      seeded[k] = tmp;
-    }
-    return seeded.slice(0, Math.min(3, seeded.length));
+  function cleanPlaylists(all) {
+    if (!Array.isArray(all)) return [];
+    return all
+      .map(function (p) {
+        p = p || {};
+        var ownerId = String(p.ownerId || "").trim().toLowerCase();
+        var url = validPlaylistUrl(p.url);
+        if (!url || !p.name || ownerId === "spotify" || SPOTIFY_MADE.test(url) || p.inLibrary === false) return null;
+        var desc = U.stripHtml(p.description || "");
+        return { name: String(p.name), url: url, description: desc === "null" ? "" : desc };
+      })
+      .filter(Boolean);
   }
 
   function hashString(input) {
@@ -419,7 +196,7 @@
     return h >>> 0;
   }
 
-  function createSeededRng(seed) {
+  function seededRng(seed) {
     var x = seed >>> 0;
     return function () {
       x += 0x6d2b79f5;
@@ -430,112 +207,95 @@
     };
   }
 
-  function setCuratedStatus(text) {
-    if (!curatedStatus) return;
-    curatedStatus.textContent = text;
+  // Same picks for every visitor within a 3-day window.
+  function rotatingPicks(pool) {
+    var cycle = Math.floor(Date.now() / ROTATION_MS);
+    var seed = "cycle:" + cycle + "|" + pool.map(function (p) { return p.url; }).join("|");
+    var rng = seededRng(hashString(seed));
+    var copy = pool.slice();
+    for (var j = copy.length - 1; j > 0; j--) {
+      var k = Math.floor(rng() * (j + 1));
+      var tmp = copy[j];
+      copy[j] = copy[k];
+      copy[k] = tmp;
+    }
+    return { picks: copy.slice(0, PICK_COUNT), nextChange: new Date((cycle + 1) * ROTATION_MS) };
   }
 
-  function initCuratedPlaylists() {
-    setCuratedStatus("Loading synced playlists…");
-    loadLocalCuratedFallback();
+  function tapeCard(p, n) {
+    return el("article", { className: "tape-card" }, [
+      el("span", { className: "tape-side", "aria-hidden": "true" }, "side " + "ABC".charAt(n)),
+      el("h3", { className: "tape-name" }, el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, p.name)),
+      p.description ? el("p", { className: "tape-desc" }, p.description) : null,
+      el("span", { className: "tape-reels", "aria-hidden": "true" }, [el("i"), el("i")]),
+    ]);
   }
 
-  function loadLocalCuratedFallback() {
-    fetch("data/spotify-playlists.json", { cache: "no-store" })
-      .then(function (res) {
-        if (!res.ok) throw new Error("Playlist index unavailable");
-        return res.json();
-      })
-      .then(function (all) {
-        if (!Array.isArray(all)) all = [];
-        var filtered = [];
-        for (var i = 0; i < all.length; i++) {
-          var p = all[i] || {};
-          var ownerId = String(p.ownerId || p.owner_id || "")
-            .trim()
-            .toLowerCase();
-          if (ownerId === "spotify") continue;
-          // Spotify's editorial/algorithmic playlists (same rule as sync_spotify_playlists.py).
-          if (/\/playlist\/37i9dQZ/.test(String(p.url || ""))) continue;
-          var ownerName = String(p.ownerName || p.owner_name || "").trim();
-          if (!ownerId && ownerName.toLowerCase().indexOf("spotify") !== -1)
-            continue;
-          if (p.inLibrary === false) continue;
-          if (!p.name || !p.url) continue;
-          filtered.push({
-            name: p.name,
-            url: p.url,
-            description: sanitizeSpotifyDescription(p.description || ""),
+  function initTapes() {
+    var picksRoot = document.getElementById("tape-picks");
+    var status = document.getElementById("tapes-status");
+    var shelf = document.getElementById("tape-shelf");
+    var list = document.getElementById("tape-list");
+    var filter = document.getElementById("tape-filter");
+    var count = document.getElementById("tape-shelf-count");
+    if (!picksRoot) return;
+
+    U.fetchJSON("data/spotify-playlists.json")
+      .then(function (data) {
+        var pool = cleanPlaylists(data).sort(function (a, b) {
+          return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+        });
+        if (!pool.length) {
+          status.textContent = "no tapes yet";
+          U.replaceChildren(picksRoot, el("p", { className: "music-status" }, "No synced playlists from my library yet."));
+          return;
+        }
+        var r = rotatingPicks(pool);
+        status.textContent = "today’s picks · rotate " + U.formatDate(r.nextChange.toISOString().slice(0, 10));
+        U.replaceChildren(picksRoot, r.picks.map(tapeCard));
+
+        count.textContent = pool.length + " tapes";
+        function renderList() {
+          var q = filter.value.trim().toLowerCase();
+          var shown = pool.filter(function (p) {
+            return !q || p.name.toLowerCase().indexOf(q) !== -1;
           });
+          U.replaceChildren(
+            list,
+            shown.length
+              ? shown.map(function (p) {
+                  return el("li", null, el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, p.name));
+                })
+              : el("li", { className: "tape-none" }, "No tapes match."),
+          );
         }
-        renderCuratedPlaylists(filtered);
-        if (filtered.length) {
-          setCuratedStatus("Showing synced playlists from my library.");
-        } else {
-          setCuratedStatus("No synced playlists from my library found yet.");
-        }
+        filter.addEventListener("input", renderList);
+        renderList();
+        shelf.hidden = false;
+        U.refreshStagger();
       })
       .catch(function () {
-        renderCuratedPlaylists([]);
-        setCuratedStatus("Couldn’t load synced playlists.");
-        utils.refreshStagger();
+        status.textContent = "unavailable";
+        U.replaceChildren(picksRoot, el("p", { className: "music-status" }, "Couldn’t load the synced playlists."));
       });
   }
 
-  function sanitizeSpotifyDescription(value) {
-    if (!value) return "";
-    return utils.stripHtml(value);
-  }
+  /* ---------- start ---------- */
 
-  function jsonp(url) {
-    return new Promise(function (resolve, reject) {
-      var callbackName =
-        "lastfmCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-      var script = document.createElement("script");
-      var timeout = window.setTimeout(function () {
-        cleanup();
-        var err = new Error("Last.fm request timed out");
-        err.kind = "timeout";
-        reject(err);
-      }, 10000);
+  initTapes();
 
-      window[callbackName] = function (data) {
-        cleanup();
-        resolve(data);
-      };
+  var canvas = document.getElementById("spectrum-canvas");
+  if (canvas && window.TAE_SPECTRUM) window.TAE_SPECTRUM.attach(canvas);
 
-      function cleanup() {
-        window.clearTimeout(timeout);
-        if (script.parentNode) script.parentNode.removeChild(script);
-        try {
-          delete window[callbackName];
-        } catch (e) {
-          window[callbackName] = undefined;
-        }
-      }
-
-      script.src = url + "&callback=" + encodeURIComponent(callbackName);
-      script.onerror = function () {
-        cleanup();
-        reject(new Error("Last.fm script load failed"));
-      };
-      document.body.appendChild(script);
+  U.fetchJSON("data/lastfm-config.json")
+    .then(function (cfg) {
+      client = TAELastfm.create(cfg);
+      keepNowFresh();
+      return Promise.all([loadNow(), loadWeekly()]);
+    })
+    .catch(function () {
+      if (client) return;
+      U.replaceChildren(nowRoot, el("p", { className: "music-status" }, "Couldn’t load the Last.fm settings."));
+      weeklyMessage("Check data/lastfm-config.json.");
     });
-  }
-
-  function getTrackImage(images) {
-    if (!images || !images.length) return "";
-    for (var i = images.length - 1; i >= 0; i--) {
-      if (images[i] && images[i]["#text"])
-        return images[i]["#text"].replace(/"/g, "&quot;");
-    }
-    return "";
-  }
-
-  function safeUrl(url) {
-    var s = String(url || "").trim();
-    if (s.indexOf("http://") === 0 || s.indexOf("https://") === 0)
-      return s.replace(/"/g, "&quot;");
-    return "https://www.last.fm/user/" + encodeURIComponent(lastfmUser);
-  }
 })();
