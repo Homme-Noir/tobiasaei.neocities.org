@@ -71,9 +71,39 @@
 
   if (!el) return;
 
+  var snapshotFormatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
   function formatCommas(n) {
-    var s = String(Math.max(0, Math.floor(Number(n)) || 0));
-    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  // "7 Dec 2026, 22:19 UTC", or "" when the timestamp is missing or invalid.
+  function formatSnapshotTime(value) {
+    if (!value) return "";
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    var parts = {};
+    snapshotFormatter.formatToParts(date).forEach(function (part) {
+      parts[part.type] = part.value;
+    });
+    return (
+      parts.day + " " + parts.month + " " + parts.year + ", " +
+      parts.hour + ":" + parts.minute + " UTC"
+    );
+  }
+
+  function showUnavailable() {
+    el.textContent = "—";
+    el.title = "Visitor count unavailable";
+    if (note) note.textContent = "Visitor count unavailable";
   }
 
   fetch("data/neocities-site-stats.json", { cache: "no-store" })
@@ -82,25 +112,25 @@
       return res.json();
     })
     .then(function (data) {
-      if (!data || data.result !== "success" || !data.info)
-        throw new Error("bad payload");
-      var views = data.info.views;
-      if (views === undefined || views === null) throw new Error("no views");
+      var views = data && data.info ? data.info.views : undefined;
+      var valid =
+        data &&
+        data.result === "success" &&
+        typeof views === "number" &&
+        Number.isInteger(views) &&
+        views >= 0;
+      if (!valid) throw new Error("bad payload");
+
+      var when = formatSnapshotTime(data.generated_at);
       el.textContent = formatCommas(views);
-      var gen = data.generated_at;
-      el.title = gen
-        ? "Neocities site views · snapshot generated " + gen
+      el.title = when
+        ? "Neocities site views, snapshot updated " + when
         : "Neocities site views";
-      if (note && gen) {
-        note.textContent =
-          "Neocities site views · updated " +
-          new Date(gen).toLocaleDateString();
+      if (note) {
+        note.textContent = when
+          ? "Snapshot updated " + when
+          : "Snapshot time unknown";
       }
     })
-    .catch(function () {
-      el.textContent = "—";
-      if (note) note.textContent = "Visitor count unavailable";
-      el.title =
-        "Could not load data/neocities-site-stats.json (run deploy or python scripts/fetch_neocities_site_stats.py).";
-    });
+    .catch(showUnavailable);
 })();

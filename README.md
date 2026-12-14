@@ -14,7 +14,9 @@ Static personal site (HTML, CSS, JS). Deploys to Neocities via GitHub Actions.
   - **`js/utils.js`** — HTML/date helpers shared by the journal, writings, and music pages.
   - **`js/pages/`** — Behavior for pages that load or update data; simple static pages need no page script.
   - **`data/`** — JSON data consumed by the pages.
-- **`.github/workflows/neocities.yml`** — Deploys `public/` to Neocities on every push to `main`.
+- **`content/poems/`** and **`content/journal/`** — Markdown sources for the writings and journal pages (see [Poems and journal](#poems-and-journal)).
+- **`.github/workflows/neocities.yml`** — Rebuilds the poems and journal JSON, refreshes the visitor snapshot and deploys `public/` to Neocities on every push to `main` (and daily; the daily run only deploys when the visitor count changed).
+- **`.github/workflows/build-vault-content.yml`** — On pushes that touch `content/`, rebuilds the poems and journal JSON, validates it and commits it back if it changed.
 - **`.github/workflows/sync-spotify-playlists.yml`** — Syncs Spotify playlists into `public/data/spotify-playlists.json` and **deploys `public/` to Neocities when that file changes** (needed because pushes from `github-actions[bot]` do not trigger the normal deploy-on-push workflow).
 - **`scripts/`** — Small scripts that update site data for deployment.
 
@@ -50,7 +52,9 @@ Entries from the earlier browser-local guestbook cannot be migrated centrally.
 
 ### Home page visitor counter
 
-`home.html` shows **Neocities “views”** (session visitors—same as your public profile). Neocities’ **Content Security Policy blocks live `fetch()`** to the API and most third-party proxies, so the number is a snapshot in `public/data/neocities-site-stats.json`, not a live per-visit count. GitHub Actions fetches an updated count when deploying and on a daily schedule at **03:17 UTC**; each scheduled run also deploys the full `public/` site. Change **`NEOCITIES_SITENAME`** in that workflow (and in the Spotify deploy step if used) if your site name differs. To refresh the snapshot locally: `NEOCITIES_SITENAME=yourname python scripts/fetch_neocities_site_stats.py`.
+`home.html` shows **Neocities “views”** (session visitors—same as your public profile). Neocities’ **Content Security Policy blocks live `fetch()`** to the API and most third-party proxies, so the number is a snapshot in `public/data/neocities-site-stats.json`, not a live per-visit count. GitHub Actions fetches an updated count when deploying and on a daily schedule at **03:17 UTC**; the scheduled run only redeploys when the count has changed.
+
+Under the counter, `#visitor-count-note` shows when the snapshot was taken (for example `Snapshot updated 7 Dec 2026, 22:19 UTC`, from `generated_at`). If the JSON can’t be loaded the counter shows `—` and “Visitor count unavailable”. The fetch script only accepts a whole, non-negative count that isn’t lower than the current one; if Neocities is down it keeps the existing snapshot and lets the deploy continue (`--strict` makes it fail instead). Change **`NEOCITIES_SITENAME`** in that workflow (and in the Spotify deploy step if used) if your site name differs. To refresh the snapshot locally: `NEOCITIES_SITENAME=yourname python scripts/fetch_neocities_site_stats.py`.
 
 **Live count in the browser** isn’t possible with JS-only on Neocities (CSP blocks cross-origin `fetch`). An optional approach is a tiny **Cloudflare Worker** (or similar) that returns an **SVG image** with the current views.
 
@@ -98,6 +102,10 @@ Run **Sync Spotify Playlists** manually once from GitHub Actions, then it will r
 
 The same **`NEOCITIES_API_TOKEN`** secret used for normal deploys must be set so the sync workflow can upload the updated JSON to Neocities when playlists change.
 
+### If the sync fails
+
+The sync never empties or overwrites `spotify-playlists.json` on failure, so the site keeps showing the last good list, and the workflow summary explains what went wrong. If it reports **`invalid_grant`**, the refresh token has been revoked or expired: repeat steps 2 and 3 above to generate a new refresh token and replace the `SPOTIFY_REFRESH_TOKEN` secret, then re-run the workflow. Unchanged playlists keep their `syncedAt` value, so a sync with no real changes makes no commit and no deploy.
+
 ### Optional local test run
 
 Use environment variables (or `.env`) and run:
@@ -109,22 +117,46 @@ SPOTIFY_REFRESH_TOKEN="..." \
 python scripts/sync_spotify_playlists.py
 ```
 
-## Vault data files (journal + writings)
+## Poems and journal
 
-`journal.html` and `writings.html` load these files from `public/data/`:
+`writings.html` and `journal.html` load `public/data/vault-poems.json` and `public/data/vault-journal.json`. **Don’t edit those JSON files by hand**: they are generated from the Markdown files in `content/poems/` and `content/journal/`.
 
-- `vault-journal.json`
-- `vault-poems.json`
+### Adding or editing an entry
 
-These are generated from your Obsidian vault export process. Keep the JSON shape stable:
+Create or edit a `.md` file in the right folder. The file name is up to you (lowercase with dashes keeps things tidy); the title on the site comes from the front matter:
 
-- `title` (string)
-- `content` (string)
-- `datetime` (string; optional/fallback allowed)
-- `isIndex` (boolean for journal entries)
+```markdown
+---
+title: Example entry
+datetime: 2026-12-07
+isIndex: false
+---
 
-If either file is replaced, validate JSON before pushing:
+Entry text goes here.
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `title` | yes | Must be unique within its folder. Wrap it in quotes if it starts with a quote or looks like a number or date (`title: "2026-12-07"`). |
+| `datetime` | no | `YYYY-MM-DD`. Leave it out (or write `Forgotten`) when the date is unknown. |
+| `isIndex` | no | Journal only. `true` puts the entry under the journal’s index filter. Defaults to `false`. |
+
+The body must not be empty. It is shown as plain text with its line breaks kept. Obsidian links such as `[[beauty]]` or `[[beauty|my notes on beauty]]` appear as plain words; embeds (`![[...]]`) are not supported and the build prints a warning for them.
+
+Poems are listed newest first, then undated poems alphabetically. The journal page sorts by date itself.
+
+### Generating the JSON
 
 ```bash
-python -c "import json,pathlib; json.loads(pathlib.Path('public/data/vault-journal.json').read_text(encoding='utf-8')); json.loads(pathlib.Path('public/data/vault-poems.json').read_text(encoding='utf-8'))"
+python scripts/build_vault_content.py          # validate content/ and write the JSON
+python scripts/build_vault_content.py --check  # validate only; fails if the JSON is out of date
 ```
+
+No third-party packages are needed. If any entry is invalid (missing title, empty body, bad date, duplicate title, unknown front matter key), the script lists every problem and writes nothing.
+
+You don’t have to run it before pushing: the deploy workflow builds the JSON itself, and **Build vault content** commits the regenerated files back to `main`.
+
+Generated outputs:
+
+- `public/data/vault-poems.json` — entries with `title`, `content`, `datetime`
+- `public/data/vault-journal.json` — entries with `title`, `content`, `datetime`, `isIndex`

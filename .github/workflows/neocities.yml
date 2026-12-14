@@ -1,7 +1,10 @@
-# Deploy to Neocities on push to main
+# Deploy to Neocities on push to main, on a daily schedule, or by hand.
 # See: https://petrapixel.neocities.org/coding/git-tutorial#neocities
 # 1. Get your API key from https://neocities.org/settings#api_key
 # 2. Add it as a GitHub secret: NEOCITIES_API_TOKEN (Settings → Secrets and variables → Actions)
+#
+# Poems and journal JSON are rebuilt from content/ before every deploy, so the site is
+# always current even before "Build vault content" commits the regenerated JSON back.
 
 name: Deploy to Neocities
 
@@ -11,6 +14,7 @@ on:
       - main
   schedule:
     - cron: "17 3 * * *"
+  workflow_dispatch:
 
 concurrency:
   group: deploy-to-neocities
@@ -30,15 +34,41 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Build poems and journal JSON from content/
+        run: python scripts/build_vault_content.py
+
       # Browser CSP blocks external fetch; embed Neocities views here so home.html can load same-origin JSON.
+      # Keeps the existing snapshot if Neocities is unavailable. On the daily schedule the
+      # file is only rewritten (and the site only redeployed) when the count has changed.
       - name: Refresh Neocities visitor stats JSON
+        id: stats
         env:
           NEOCITIES_SITENAME: tobiasaei
-        run: python scripts/fetch_neocities_site_stats.py
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            python scripts/fetch_neocities_site_stats.py --only-if-views-changed
+          else
+            python scripts/fetch_neocities_site_stats.py
+          fi
+
+      - name: Validate generated JSON
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for name in ("vault-poems", "vault-journal", "neocities-site-stats", "spotify-playlists"):
+              json.loads(pathlib.Path(f"public/data/{name}.json").read_text(encoding="utf-8"))
+          print("JSON OK")
+          PY
 
       - name: Deploy to Neocities
+        if: github.event_name != 'schedule' || steps.stats.outputs.changed == 'true'
         uses: bcomnes/deploy-to-neocities@v3
         with:
           api_key: ${{ secrets.NEOCITIES_API_TOKEN }}
           cleanup: true
           dist_dir: public
+
+      - name: Note skipped deploy
+        if: github.event_name == 'schedule' && steps.stats.outputs.changed != 'true'
+        run: echo "Visitor count unchanged; scheduled deploy skipped." >> "$GITHUB_STEP_SUMMARY"

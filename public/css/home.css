@@ -329,6 +329,15 @@
         font-style: italic;
 }
 
+.deck-status-note {
+        margin: 0.65rem 0 0;
+        color: var(--color-8);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+        line-height: 1.4;
+}
+
 .deck-signal {
         display: flex;
         align-items: end;

@@ -24,27 +24,70 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Exits 1 with an actionable message (e.g. a revoked refresh token) and leaves
+      # the existing JSON untouched, so the site keeps showing the last good list.
       - name: Sync playlists from Spotify
+        id: sync
         env:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
-        run: python scripts/sync_spotify_playlists.py
+        run: |
+          set -o pipefail
+          python scripts/sync_spotify_playlists.py 2>&1 | tee spotify-sync.log
+
+      - name: Report Spotify failure
+        if: failure() && steps.sync.outcome == 'failure'
+        run: |
+          {
+            echo "## Spotify playlist sync failed"
+            echo
+            echo "The existing playlist JSON was left unchanged and nothing was deployed."
+            echo
+            echo '```'
+            cat spotify-sync.log 2>/dev/null || echo "(no output captured)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Validate synced playlist JSON
-        run: python -c "import json, pathlib; json.loads(pathlib.Path('public/data/spotify-playlists.json').read_text(encoding='utf-8'))"
+        run: |
+          python - <<'PY'
+          import json, pathlib, re
+          data = json.loads(pathlib.Path("public/data/spotify-playlists.json").read_text(encoding="utf-8"))
+          assert isinstance(data, list) and data, "playlist JSON is empty"
+          url_re = re.compile(r"^https://open\.spotify\.com/playlist/[A-Za-z0-9]{22}$")
+          for p in data:
+              assert p.get("name") and url_re.match(p.get("url", "")), f"bad playlist entry: {p.get('name')!r}"
+              assert p.get("ownerId") != "spotify", f"Spotify-owned playlist: {p.get('name')!r}"
+          print(f"playlist JSON OK ({len(data)} playlists)")
+          PY
 
       - name: Detect playlist file changes
         id: playlist_diff
         run: |
           if git diff --quiet -- public/data/spotify-playlists.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Playlists unchanged; nothing to commit or deploy." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Commit playlist updates
+        if: steps.playlist_diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/spotify-playlists.json
+          git commit -m "chore: sync spotify playlists"
+          git pull --rebase origin main
+          git push
+
       # Pushes using GITHUB_TOKEN do not trigger other workflows, so "Deploy to Neocities"
-      # on push would never run after this commit. Deploy here when JSON updates.
+      # on push would never run after this commit. Deploy here when the JSON changes.
+      - name: Build poems and journal JSON from content/
+        if: steps.playlist_diff.outputs.changed == 'true'
+        run: python scripts/build_vault_content.py
+
       - name: Refresh Neocities visitor stats JSON
         if: steps.playlist_diff.outputs.changed == 'true'
         env:
@@ -58,15 +101,3 @@ jobs:
           api_key: ${{ secrets.NEOCITIES_API_TOKEN }}
           cleanup: true
           dist_dir: public
-
-      - name: Commit playlist updates
-        run: |
-          if git diff --quiet -- public/data/spotify-playlists.json; then
-            echo "No playlist changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/spotify-playlists.json
-          git commit -m "chore: sync spotify playlists"
-          git push

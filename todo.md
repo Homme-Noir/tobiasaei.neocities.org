@@ -1,3 +1,19 @@
+## Status (14 Dec 2026)
+
+Done:
+
+- [x] 1. Markdown-based poems and journal: `content/`, `scripts/build_vault_content.py`, `build-vault-content.yml`, migration, README
+- [x] 2. Last.fm now playing: short browser cache, in-flight guard, empty/timeout states, retry button, Last.fm and Spotify links
+- [x] 3. Spotify sync script and workflow improvements
+- [x] 4. Visitor counter: snapshot timestamp, unavailable state, safer snapshot refresh, no needless scheduled deploys
+
+Still to do by hand:
+
+- [ ] 3. Reauthorise Spotify and replace the `SPOTIFY_REFRESH_TOKEN` secret (steps below; only you can do this)
+- [ ] 8. Test the complete deploy flow from a content edit once these changes are on `main`
+
+---
+
 ## 1. Markdown-based poems and journal
 
 Keep the existing JSON because the browser currently depends on it, but make Markdown the editing source.

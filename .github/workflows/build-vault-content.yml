@@ -1,0 +1,66 @@
+# Rebuild public/data/vault-poems.json and vault-journal.json from content/ and commit
+# them back when they change, so the repository always holds up-to-date JSON.
+#
+# Deployment is handled by "Deploy to Neocities", which runs on the same push and builds
+# the JSON itself before uploading. (Pushes made with GITHUB_TOKEN do not trigger other
+# workflows, so this workflow's commit would never cause a deploy on its own.)
+
+name: Build vault content
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "content/**"
+      - "scripts/build_vault_content.py"
+      - ".github/workflows/build-vault-content.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: build-vault-content
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build JSON from Markdown
+        run: python scripts/build_vault_content.py
+
+      - name: Validate generated JSON
+        run: |
+          python scripts/build_vault_content.py --check
+          python - <<'PY'
+          import json, pathlib
+          for name, keys in (("vault-poems", {"title", "content", "datetime"}),
+                             ("vault-journal", {"title", "content", "datetime", "isIndex"})):
+              data = json.loads(pathlib.Path(f"public/data/{name}.json").read_text(encoding="utf-8"))
+              assert isinstance(data, list) and data, f"{name}.json is empty"
+              for entry in data:
+                  assert set(entry) == keys, f"{name}.json entry {entry.get('title')!r} has keys {sorted(entry)}"
+              print(f"{name}.json OK ({len(data)} entries)")
+          PY
+
+      - name: Commit regenerated JSON
+        run: |
+          if git diff --quiet -- public/data/vault-poems.json public/data/vault-journal.json; then
+            echo "Generated JSON already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/vault-poems.json public/data/vault-journal.json
+          git commit -m "chore: rebuild poems and journal JSON"
+          git pull --rebase origin main
+          git push

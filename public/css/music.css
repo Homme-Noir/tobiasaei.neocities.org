@@ -372,3 +372,27 @@
 		animation: none;
 	}
 }
+
+/* Last.fm retry and links */
+.music-retry {
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--color-8);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+.music-retry:hover,
+.music-retry:focus-visible {
+  border-color: var(--color-9);
+  color: var(--color-9);
+}
+
+.music-now-links {
+  font-size: 0.8em;
+  opacity: 0.85;
+}
