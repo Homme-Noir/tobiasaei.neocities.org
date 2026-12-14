@@ -1,7 +1,7 @@
 ---
 title: "One kiss No regrets"
 datetime: Forgotten
-tags: [kiss, love, memory, loss]
+tags: [love]
 ---
 
 A kiss on the lips,

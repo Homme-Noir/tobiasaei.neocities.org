@@ -1,7 +1,7 @@
 ---
 title: "A story of longing"
 datetime: Forgotten
-tags: [love, passion, romantic, kiss]
+tags: [love]
 ---
 
 I miss you my dear

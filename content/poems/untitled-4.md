@@ -1,7 +1,7 @@
 ---
 title: "Untitled 4"
 datetime: 2026-11-12
-tags: [identity, lost, future, life]
+tags: [identity]
 ---
 
 I live in a world far removed from reality

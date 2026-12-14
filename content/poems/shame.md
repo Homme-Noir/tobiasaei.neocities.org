@@ -1,7 +1,7 @@
 ---
 title: "Shame"
 datetime: 2026-06-03
-tags: [lust, honesty]
+tags: [lust]
 ---
 
 Man I don't even know what to say,

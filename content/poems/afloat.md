@@ -1,7 +1,7 @@
 ---
 title: "Afloat"
 datetime: Forgotten
-tags: [peace, night, star, sky]
+tags: [nature]
 ---
 
 [It feels like I’ve forgotten something – reidenshi](https://youtu.be/zqw0O6YO1Fc?si=6PhTc08aBpslQ0tk)

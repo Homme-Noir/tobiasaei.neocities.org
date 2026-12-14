@@ -1,7 +1,7 @@
 ---
 title: "Musings of a boy"
 datetime: Forgotten
-tags: [identity, truth, world, lost]
+tags: [identity]
 ---
 
 Who am I? What am I?

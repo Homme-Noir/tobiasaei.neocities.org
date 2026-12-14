@@ -1,7 +1,7 @@
 ---
 title: "Broke"
 datetime: Forgotten
-tags: [money, poverty, future, despair]
+tags: [money]
 ---
 
 My future is bleak,

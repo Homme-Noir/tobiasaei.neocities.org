@@ -3,7 +3,7 @@ title: "Horse"
 datetime: 2026-10-28
 series: Dungeon Train
 part: 3
-tags: [horse, animal, lost, memory, journey]
+tags: [journey]
 ---
 
 1

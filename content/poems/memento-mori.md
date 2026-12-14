@@ -1,7 +1,7 @@
 ---
 title: "Memento Mori"
 datetime: Forgotten
-tags: [death, memory, love]
+tags: [death]
 ---
 
 As I lay on the hospital bed,

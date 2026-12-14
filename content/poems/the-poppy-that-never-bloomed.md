@@ -1,7 +1,7 @@
 ---
 title: "The poppy that never bloomed"
 datetime: Forgotten
-tags: [woman, pain, silence, flower, justice]
+tags: [women]
 ---
 
 I once heard a woman break down,

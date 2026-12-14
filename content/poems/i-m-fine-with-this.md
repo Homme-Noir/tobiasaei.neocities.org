@@ -1,7 +1,7 @@
 ---
 title: "I'm fine with this"
 datetime: Forgotten
-tags: [life, sorry, friend, change, depression]
+tags: [life]
 ---
 
 To me

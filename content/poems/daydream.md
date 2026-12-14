@@ -1,7 +1,7 @@
 ---
 title: "Daydream"
 datetime: Forgotten
-tags: [dream, life, freedom]
+tags: [dream]
 ---
 
 Occasionally my mind wanders,

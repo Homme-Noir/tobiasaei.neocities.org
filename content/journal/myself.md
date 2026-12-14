@@ -2,7 +2,7 @@
 title: "myself"
 datetime: Forgotten
 isIndex: false
-tags: [identity, change]
+tags: [identity]
 ---
 
 - I felt incomplete and I was floating. I don't really like floating

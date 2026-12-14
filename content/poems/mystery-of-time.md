@@ -1,7 +1,7 @@
 ---
 title: "Mystery of Time"
 datetime: Forgotten
-tags: [time, life, truth]
+tags: [life]
 ---
 
 What is time?

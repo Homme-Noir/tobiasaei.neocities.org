@@ -1,7 +1,7 @@
 ---
 title: "Tribute for the King of Death [KD]"
 datetime: Forgotten
-tags: [hero, death, ode]
+tags: [death]
 ---
 
 A tribute to the king of death,

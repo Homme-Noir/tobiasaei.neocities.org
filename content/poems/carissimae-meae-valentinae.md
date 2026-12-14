@@ -1,7 +1,7 @@
 ---
 title: "Carissimae meae valentinae"
 datetime: Forgotten
-tags: [friend, valentine, thanks, memory]
+tags: [friend]
 ---
 
 A chasm may lay between separating us by miles,

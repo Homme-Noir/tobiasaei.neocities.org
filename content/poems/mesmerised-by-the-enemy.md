@@ -1,7 +1,7 @@
 ---
 title: "Mesmerised by the Enemy"
 datetime: Forgotten
-tags: [love, hate, beauty, passion]
+tags: [love]
 ---
 
 First Poem

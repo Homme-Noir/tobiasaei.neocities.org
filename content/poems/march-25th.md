@@ -1,7 +1,7 @@
 ---
 title: "March 25th"
 datetime: Forgotten
-tags: [friend, happiness, night]
+tags: [friend]
 ---
 
 A smile spreads across my face, 

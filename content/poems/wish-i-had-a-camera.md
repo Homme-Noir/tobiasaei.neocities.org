@@ -1,7 +1,7 @@
 ---
 title: "Wish I had a camera"
 datetime: 2026-08-15
-tags: [lost, loss, lonely, anger]
+tags: [lost]
 ---
 
 Lost..

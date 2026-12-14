@@ -1,7 +1,7 @@
 ---
 title: "Room"
 datetime: Forgotten
-tags: [love, hope, people]
+tags: [love]
 ---
 
 Sometimes, in a room filled with people, 

@@ -1,7 +1,7 @@
 ---
 title: "The boy who flew"
 datetime: Forgotten
-tags: [dream, freedom, sky, suicide]
+tags: [dream]
 ---
 
 There once was a boy who had a dream,

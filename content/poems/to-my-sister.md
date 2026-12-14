@@ -1,7 +1,7 @@
 ---
 title: "To my sister"
 datetime: Forgotten
-tags: [sister, family, smile, love]
+tags: [family]
 ---
 
 To my sister, I’m grateful,

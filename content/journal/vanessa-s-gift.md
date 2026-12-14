@@ -2,7 +2,7 @@
 title: "Vanessa's gift"
 datetime: Forgotten
 isIndex: true
-tags: [friend, thanks, memory]
+tags: [friend]
 ---
 
 - My thoughts as written on [[beauty]] 

@@ -1,7 +1,7 @@
 ---
 title: "Mechanical heart"
 datetime: Forgotten
-tags: [love, heart, metaphor, identity]
+tags: [love]
 ---
 
 Love...

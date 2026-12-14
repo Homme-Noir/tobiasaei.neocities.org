@@ -1,7 +1,7 @@
 ---
 title: "Anxiety"
 datetime: Forgotten
-tags: [fear, heart, pain]
+tags: [life]
 ---
 
 A Large hand grips my heart,

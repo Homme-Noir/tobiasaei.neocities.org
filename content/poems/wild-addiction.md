@@ -1,7 +1,7 @@
 ---
 title: "Wild Addiction"
 datetime: Forgotten
-tags: [metaphor, pain, beauty]
+tags: [love]
 ---
 
 My dearest nettle,

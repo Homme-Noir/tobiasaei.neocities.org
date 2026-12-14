@@ -1,7 +1,7 @@
 ---
 title: "Walk in the rain"
 datetime: Forgotten
-tags: [rain, weather, silver]
+tags: [nature]
 ---
 
 Theme: a walk in the rain

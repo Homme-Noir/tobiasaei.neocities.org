@@ -1,7 +1,7 @@
 ---
 title: "Bitter"
 datetime: 2026-10-27
-tags: [memory, honesty, truth, dark]
+tags: [identity]
 ---
 
 A memory

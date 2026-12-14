@@ -2,7 +2,7 @@
 title: "life"
 datetime: Forgotten
 isIndex: false
-tags: [life, success]
+tags: [life]
 ---
 
 - Over the years, I have learnt many things and gained experience and knowledge from books, life, and the people around me. I have realised that in life you must always be able to see the big picture, and your attitude to everything and perseverance in achieving your goal is crucial. 

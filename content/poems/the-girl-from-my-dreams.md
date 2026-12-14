@@ -1,7 +1,7 @@
 ---
 title: "The girl from my dreams"
 datetime: Forgotten
-tags: [dream, love, girl, loss]
+tags: [love, dream]
 ---
 
 I enjoyed the time we spent together,

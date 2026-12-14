@@ -1,7 +1,7 @@
 ---
 title: "Introspection"
 datetime: Forgotten
-tags: [identity, hope, music, friend]
+tags: [identity]
 ---
 
 As I lie here with my thoughts,
